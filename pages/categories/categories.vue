@@ -19,7 +19,7 @@
         <view class="cate__icon"><HudIcon :name="cate.icon || 'directory'" :size="36" /></view>
         <view class="cate__body">
           <text class="cate__name">{{ cate.name }}</text>
-          <text class="cate__desc">{{ cate.description || '—' }}</text>
+          <text class="cate__desc">{{ cate.description }}</text>
           <text class="cate__count hud-mono"><text class="cate__dot" />共 {{ cate.articleCount }} 篇</text>
         </view>
       </navigator>
@@ -166,9 +166,20 @@ export default {
 
   /* Web dot 5px → 10rpx */
   &__dot {
+    display: block;
     width: 10rpx;
     height: 10rpx;
     background: var(--hud-red);
+  }
+
+  /* uni-app 的 navigator 在 H5 下会多包一层 <a class="navigator-wrap">，
+     使 .cate 的 flex 只作用在唯一子节点上、图标与文字被闷在里面竖排。
+     让包裹层成为真正的 flex 容器；小程序端无此包裹层，由 .cate 自身 flex 生效。 */
+  :deep(.navigator-wrap) {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: 14rpx;
   }
 }
 </style>
