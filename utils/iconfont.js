@@ -1,0 +1,104 @@
+import { reactive } from 'vue';
+
+/**
+ * 小程序字体图标（仅 uni-app 端使用，Web 端仍走原有 SVG 组件）。
+ * 字体文件放在后端 public/miniapp/font/，不进小程序包。
+ */
+const FONT_FAMILY = 'bitspark-remix';
+const FONT_BASE = 'https://www.sundongliang.cn/miniapp/font';
+const SOURCES = [`${FONT_BASE}/remixicon.woff2`, `${FONT_BASE}/remixicon.ttf`];
+
+export const fontState = reactive({
+  loaded: false,
+  failed: false,
+});
+
+/** Remix Icon 4.6.0 码点：只登记项目实际用到的图标 */
+const GLYPHS = {
+  search: '\uf0d1', // ri-search-line
+  menu: '\uef3e', // ri-menu-line（顶栏汉堡）
+  moon: '\uef75', // ri-moon-line
+  sun: '\uf1bf', // ri-sun-line
+  location: '\uef14', // ri-map-pin-line
+  folder: '\ued6a', // ri-folder-line
+  react: '\uf058', // ri-reactjs-line
+  php: '\uf591', // ri-php-line
+  ai: '\uf092', // ri-robot-line（Remix 无 ri-ai，用机器人代 AI）
+  medal: '\uef28', // ri-medal-line
+  shield: '\uf105', // ri-shield-flash-line
+  import: '\uf447', // ri-import-line
+};
+
+/** 兼容后端分类里存的 Remix 类名，以及旧 SVG 文件名 */
+const ALIASES = {
+  'ri-import-line': 'import',
+  'ri-ai': 'ai',
+  'ri-php-line': 'php',
+  'ri-reactjs-line': 'react',
+  'ri-medal-line': 'medal',
+  'ri-shield-flash-line': 'shield',
+  bars: 'menu',
+  'location-dot': 'location',
+  location: 'location',
+  directory: 'folder',
+  folder: 'folder',
+  technology: 'ai',
+  active: 'medal',
+  custom: 'shield',
+  search: 'search',
+  moon: 'moon',
+  sun: 'sun',
+};
+
+let started = false;
+
+/** 与主题初始化一起在 App.vue onLaunch 调用；woff2 失败时回落 ttf */
+export function loadIconFont() {
+  if (started) return;
+  started = true;
+
+  // H5 用原生 @font-face；小程序用 uni.loadFontFace，两端共用同一套码点表
+  // #ifdef H5
+  const style = document.createElement('style');
+  style.type = 'text/css';
+  style.textContent = `@font-face{font-family:'${FONT_FAMILY}';src:url('${SOURCES[0]}') format('woff2'),url('${SOURCES[1]}') format('truetype');font-display:swap;}`;
+  document.head.appendChild(style);
+  fontState.loaded = true;
+  // #endif
+
+  // #ifndef H5
+  trySource(0);
+  // #endif
+}
+
+function trySource(index) {
+  const api = typeof uni !== 'undefined' ? uni : null;
+  if (!api || typeof api.loadFontFace !== 'function') {
+    fontState.failed = true;
+    return;
+  }
+  api.loadFontFace({
+    family: FONT_FAMILY,
+    source: `url("${SOURCES[index]}")`,
+    global: true,
+    success() {
+      fontState.loaded = true;
+      fontState.failed = false;
+    },
+    fail() {
+      if (index + 1 < SOURCES.length) trySource(index + 1);
+      else fontState.failed = true;
+    },
+  });
+}
+
+/** 返回图标字形；字体未就绪时返回一个 HUD 风格占位点，避免显示私用区乱码 */
+export function glyph(name) {
+  const raw = String(name || '').trim();
+  const bare = raw.replace(/^ri-/, '').replace(/-(line|fill)$/, '');
+  const key = ALIASES[raw] || ALIASES[bare] || raw;
+  const char = GLYPHS[key] || GLYPHS.folder;
+  return fontState.loaded || fontState.failed ? char : '·';
+}
+
+export { FONT_FAMILY };

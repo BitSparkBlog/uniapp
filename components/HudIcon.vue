@@ -1,40 +1,23 @@
 <template>
-  <!-- 图标 SVG 全部放在后端 public/miniapp/icons，小程序端远程引用，不占用包体积 -->
-  <image class="hud-icon" :src="src" mode="aspectFit" :style="{ width: size + 'rpx', height: size + 'rpx' }" />
+  <!-- H5 与小程序统一走字体图标；字形由 utils/iconfont.js 的码点表决定，颜色走 CSS color -->
+  <text class="hud-icon" :style="{ fontSize: size + 'rpx', color: color || undefined }">{{ glyphChar }}</text>
 </template>
 
 <script>
-import { icon } from '../utils/config.js';
+import { glyph } from '../utils/iconfont.js';
 
 export default {
   name: 'HudIcon',
   props: {
     name: { type: String, required: true },
+    /** 保留字段：兼容旧调用，字体图标不再需要分组 */
     group: { type: String, default: 'other' },
     size: { type: [Number, String], default: 28 },
+    color: { type: String, default: '' },
   },
   computed: {
-    src() {
-      return icon(this.normalize(this.name), this.group);
-    },
-  },
-  methods: {
-    /** 后端分类 icon 存的是 Remix 类名（ri-xxx-line），归一到后端 SVG 文件名 */
-    normalize(name) {
-      const map = {
-        'ri-import-line': 'directory',
-        'ri-ai': 'technology',
-        'ri-php-line': 'technology',
-        'ri-reactjs-line': 'technology',
-        'ri-medal-line': 'active',
-        'ri-shield-flash-line': 'custom',
-      };
-      const value = String(name || '').trim();
-      if (map[value]) return map[value];
-      // 去掉 ri- 前缀、-line/-fill 后缀后再试一次
-      const bare = value.replace(/^ri-/, '').replace(/-(line|fill)$/, '');
-      if (map[`ri-${bare}`]) return map[`ri-${bare}`];
-      return bare || 'directory';
+    glyphChar() {
+      return glyph(this.name);
     },
   },
 };
@@ -44,5 +27,11 @@ export default {
 .hud-icon {
   display: block;
   flex: none;
+  font-family: 'bitspark-remix' !important;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
 }
 </style>

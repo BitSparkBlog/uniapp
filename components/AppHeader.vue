@@ -219,9 +219,8 @@ export default {
       this.solid = scrollTop > 100;
     },
     iconName(base) {
-      // 深色态已切到浅色太阳；其余按钮在深色主题或透明 Hero 上统一用白描边
-      if (base === 'moon' && this.isDark) return 'sun-white';
-      return !this.solid || this.isDark ? `${base}-white` : base;
+      // 字体图标颜色由 CSS color 控制；这里只决定月亮/太阳的字形
+      return base === 'moon' && this.isDark ? 'sun' : base;
     },
     openMenu() {
       this.menuOpen = true;
@@ -338,6 +337,7 @@ export default {
     justify-content: center;
     border: 1rpx solid var(--hud-line);
     background: transparent;
+    color: var(--hud-white);
 
     &--active {
       border-color: var(--hud-red);
@@ -346,6 +346,7 @@ export default {
 
   &--transparent &__tool {
     border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
   }
 
   &__spacer {

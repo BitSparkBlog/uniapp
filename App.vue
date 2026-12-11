@@ -1,10 +1,12 @@
 <script>
 import { initTheme } from './utils/theme.js';
+import { loadIconFont } from './utils/iconfont.js';
 
 export default {
   onLaunch() {
-    // 小程序端只读取公开数据，不做登录态；主题同网站一样取服务端默认值
+    // H5 与小程序共用同一套主题默认值和字体图标
     initTheme();
+    loadIconFont();
   },
   onShow() {},
   onHide() {},
