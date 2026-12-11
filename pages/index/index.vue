@@ -304,8 +304,10 @@ export default {
 /* ---------------- 分类卡：网格底 + 对角双角标 + 左图标右文字 ---------------- */
 .cates {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16rpx;
+  /* Web .cate-cards margin-bottom 18px → 36rpx */
+  margin-bottom: 36rpx;
 }
 
 .cate {
@@ -316,14 +318,24 @@ export default {
   min-width: 0;
   padding: 28rpx 16rpx 20rpx;
   border: 1rpx solid var(--hud-line);
+  border-radius: 0;
+  color: var(--hud-text);
   background-color: var(--hud-panel);
+  /* Web .cate-card 网格起点 6px 6px / 14px 格子；全局 .hud-grid 默认 0 0，这里覆盖 */
+  background-position: 12rpx 12rpx;
+  background-size: 28rpx 28rpx;
   overflow: hidden;
 
   &--hover {
     border-color: var(--hud-red);
 
-    .cate__name {
+    .cate__name,
+    .cate__icon {
       color: var(--hud-red);
+    }
+
+    .cate__corner {
+      opacity: 1;
     }
   }
 
@@ -332,6 +344,8 @@ export default {
     z-index: 1;
     width: 14rpx;
     height: 14rpx;
+    opacity: 0.9;
+    transition: opacity 0.2s ease;
 
     &--tl {
       top: 6rpx;
@@ -348,21 +362,24 @@ export default {
     }
   }
 
+  /* Web .cate-card__icon color: var(--hud-sub) */
   &__icon {
     position: relative;
     z-index: 1;
     flex: none;
     padding-top: 2rpx;
+    color: var(--hud-sub);
   }
 
-  /* Web body gap 4px → 8rpx */
+  /* Web body gap 4px → 8rpx；justify-content flex-end 对齐网站 */
   &__body {
     position: relative;
     z-index: 1;
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     gap: 8rpx;
   }
 
@@ -370,6 +387,7 @@ export default {
   &__name {
     font-size: 24rpx;
     font-weight: 700;
+    letter-spacing: 0;
     line-height: 1.3;
     color: var(--hud-white);
     display: -webkit-box;
@@ -387,13 +405,14 @@ export default {
     text-overflow: ellipsis;
   }
 
-  /* Web count gap 4px → 8rpx */
+  /* Web count gap 4px → 8rpx；line-height 1 对齐网站 */
   &__count {
     display: inline-flex;
     align-items: center;
     gap: 8rpx;
     margin-top: 4rpx;
     font-size: 18rpx;
+    line-height: 1;
     color: var(--hud-sub);
   }
 
