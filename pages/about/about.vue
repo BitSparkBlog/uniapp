@@ -6,7 +6,7 @@
       <text class="hud-section__status"><text class="hud-section__dot" />ABOUT</text>
     </view>
 
-    <view class="profile hud-panel">
+    <view class="profile hud-frame">
       <image class="profile__avatar" :src="avatar" mode="aspectFill" />
       <view class="profile__info">
         <view class="profile__name">{{ profile.name || 'Sam' }}</view>
@@ -96,18 +96,22 @@ export default {
 .profile {
   display: flex;
   align-items: center;
-  gap: 22rpx;
-  padding: 26rpx;
-  border-left: 6rpx solid #e63946;
+  gap: 24rpx;
+  padding: 30rpx 26rpx;
 
   &__avatar {
+    position: relative;
+    z-index: 1;
     width: 130rpx;
     height: 130rpx;
     flex: none;
-    background: #f4f4f6;
+    border: 1rpx solid var(--hud-line);
+    background: var(--hud-panel-2);
   }
 
   &__info {
+    position: relative;
+    z-index: 1;
     flex: 1;
     min-width: 0;
   }
@@ -115,18 +119,19 @@ export default {
   &__name {
     font-size: 36rpx;
     font-weight: 800;
-    color: #26282d;
+    color: var(--hud-white);
   }
 
   &__role {
     margin-top: 6rpx;
     font-size: 20rpx;
-    color: #e63946;
+    color: var(--hud-red);
   }
 
   &__location {
     margin-top: 8rpx;
     font-size: 21rpx;
+    color: var(--hud-sub);
   }
 }
 
@@ -134,7 +139,7 @@ export default {
   padding: 24rpx;
   font-size: 26rpx;
   line-height: 1.75;
-  color: #26282d;
+  color: var(--hud-text);
   white-space: pre-wrap;
 }
 
@@ -156,7 +161,7 @@ export default {
     font-size: 21rpx;
 
     text:first-child {
-      color: #6b7280;
+      color: var(--hud-sub);
     }
 
     text:last-child {
@@ -180,7 +185,7 @@ export default {
 
     text:last-child {
       margin-left: auto;
-      color: #e63946;
+      color: var(--hud-red);
     }
 
     &--hover {

@@ -9,16 +9,38 @@ export default {
 </script>
 
 <style lang="scss">
-/* HUD 全局：点阵底纹 + 硬边 + 苹方字体栈 */
+/* ============================================================
+ * HUD 设计系统 — 小程序端（与 frontend-vue/src/styles/hud.scss 同源）
+ * 浅色主题：唯一强调色 --hud-red；1px 硬边、四角角标、细网格底、
+ * 等宽终端标签；无圆角、无阴影、无装饰性渐变。颜色只走 token。
+ * ============================================================ */
 page {
-  background-color: #e8e8e8;
-  background-image: radial-gradient(circle, #d8d8d8 1rpx, transparent 1rpx);
+  /* 色彩 token（与网站 :root 浅色模式逐值对齐） */
+  --hud-bg: #e8e8e8;
+  --hud-panel: #ffffff;
+  --hud-panel-2: #f8f8fa;
+  --hud-text: #26282d;
+  --hud-white: #1a1d24;
+  --hud-sub: #6b7280;
+  --hud-red: #e63946;
+  --hud-red-soft: rgb(230 57 70 / 10%);
+  --hud-on-media-red: #ff5964;
+  --hud-line: #dcdce1;
+  --hud-line-2: #ececf0;
+  --hud-grid: #f0f1f5;
+  --hud-dot: #d8d8d8;
+  --hud-mono-font: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  --hud-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+
+  background-color: var(--hud-bg);
+  /* 点阵底纹：与网站 22px 圆点一致 */
+  background-image: radial-gradient(circle, var(--hud-dot) 1rpx, transparent 1rpx);
   background-size: 44rpx 44rpx;
-  color: #26282d;
-  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  color: var(--hud-text);
+  font-family: var(--hud-font);
   font-size: 28rpx;
   line-height: 1.6;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 view,
@@ -29,7 +51,7 @@ navigator {
   box-sizing: border-box;
 }
 
-/* 硬边：全局取消圆角，头像/状态点例外 */
+/* 硬边：全局取消圆角，头像例外 */
 view,
 image,
 input,
@@ -38,27 +60,74 @@ button {
   border-radius: 0;
 }
 
+/* ---------- 形状语言：面板 / 角标 / 网格 ---------- */
+
+/* 1px 全硬边面板 */
+.hud-panel {
+  background: var(--hud-panel);
+  border: 1rpx solid var(--hud-line);
+}
+
+/* 带四角红色 L 角标的面板：网站 .hud-frame / .cate-card 的标志语言。
+ * 用伪元素画角标，避免为每张卡塞 4 个 view。 */
+.hud-frame {
+  position: relative;
+  background: var(--hud-panel);
+  border: 1rpx solid var(--hud-line);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 16rpx;
+    height: 16rpx;
+    pointer-events: none;
+  }
+
+  &::before {
+    top: -1rpx;
+    left: -1rpx;
+    border-top: 3rpx solid var(--hud-red);
+    border-left: 3rpx solid var(--hud-red);
+  }
+
+  &::after {
+    right: -1rpx;
+    bottom: -1rpx;
+    border-right: 3rpx solid var(--hud-red);
+    border-bottom: 3rpx solid var(--hud-red);
+  }
+}
+
+/* 14px 细网格底纹（网站 CateCards：双向 linear-gradient） */
+.hud-grid {
+  background-image:
+    linear-gradient(to right, var(--hud-grid) 1rpx, transparent 1rpx),
+    linear-gradient(to bottom, var(--hud-grid) 1rpx, transparent 1rpx);
+  background-size: 28rpx 28rpx;
+}
+
 .hud-page {
   min-height: 100vh;
   padding: 24rpx;
   padding-bottom: 140rpx;
 }
 
-/* 板块标题：方块 + 标题 + 状态点，对应网页 .section-tag */
+/* 板块标题：红方块 + 中文 + 状态点 + 等宽状态词（对应网页 .section-tag） */
 .hud-section {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12rpx;
   padding: 20rpx 0 18rpx;
-  border-bottom: 1rpx solid #dcdce1;
+  border-bottom: 1rpx solid var(--hud-line);
   margin-bottom: 20rpx;
 }
 
 .hud-section__square {
   width: 14rpx;
   height: 14rpx;
-  background: #e63946;
+  background: var(--hud-red);
   flex: none;
 }
 
@@ -66,44 +135,38 @@ button {
   font-size: 30rpx;
   font-weight: 700;
   line-height: 1.2;
-  color: #26282d;
-  letter-spacing: 0.08em;
+  color: var(--hud-white);
+  letter-spacing: 0.06em;
 }
 
 .hud-section__status {
   display: inline-flex;
   align-items: center;
   gap: 8rpx;
-  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--hud-mono-font);
   font-size: 18rpx;
-  color: #6b7280;
+  color: var(--hud-sub);
   letter-spacing: 0.08em;
 }
 
 .hud-section__dot {
   width: 10rpx;
   height: 10rpx;
-  background: #e63946;
+  background: var(--hud-red);
   animation: hud-blink 1.2s steps(2, end) infinite;
 }
 
 .hud-section__count {
   margin-left: auto;
-  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--hud-mono-font);
   font-size: 20rpx;
-  color: #6b7280;
+  color: var(--hud-sub);
 }
 
 @keyframes hud-blink {
   50% {
     opacity: 0.25;
   }
-}
-
-/* 面板：白底硬边 */
-.hud-panel {
-  background: #ffffff;
-  border: 1rpx solid #dcdce1;
 }
 
 /* 按钮 */
@@ -114,17 +177,17 @@ button {
   gap: 8rpx;
   min-height: 64rpx;
   padding: 0 22rpx;
-  border: 1rpx solid #dcdce1;
+  border: 1rpx solid var(--hud-line);
   background: transparent;
-  color: #26282d;
+  color: var(--hud-text);
   font-size: 24rpx;
-  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--hud-mono-font);
   letter-spacing: 0.06em;
 }
 
 .hud-btn--primary {
-  border-color: #e63946;
-  background: #e63946;
+  border-color: var(--hud-red);
+  background: var(--hud-red);
   color: #ffffff;
 }
 
@@ -139,32 +202,32 @@ button {
   display: inline-flex;
   align-items: center;
   padding: 4rpx 12rpx;
-  border: 1rpx solid #dcdce1;
+  border: 1rpx solid var(--hud-line);
   font-size: 20rpx;
-  color: #6b7280;
-  background: #f8f8fa;
+  color: var(--hud-sub);
+  background: var(--hud-panel-2);
 }
 
 /* 状态色 */
 .hud-red {
-  color: #e63946;
+  color: var(--hud-red);
 }
 
 .hud-sub {
-  color: #6b7280;
+  color: var(--hud-sub);
 }
 
 .hud-mono {
-  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--hud-mono-font);
 }
 
-/* 空状态 */
+/* 空状态：有意的技术占位 */
 .hud-empty {
   padding: 80rpx 20rpx;
   text-align: center;
-  border: 1rpx dashed #dcdce1;
-  color: #6b7280;
-  font-family: 'SFMono-Regular', Consolas, monospace;
+  border: 1rpx dashed var(--hud-line);
+  color: var(--hud-sub);
+  font-family: var(--hud-mono-font);
   font-size: 22rpx;
 }
 
@@ -172,12 +235,12 @@ button {
 .hud-state {
   padding: 32rpx 0;
   text-align: center;
-  color: #6b7280;
-  font-family: 'SFMono-Regular', Consolas, monospace;
+  color: var(--hud-sub);
+  font-family: var(--hud-mono-font);
   font-size: 22rpx;
 }
 
 .hud-state--error {
-  color: #e63946;
+  color: var(--hud-red);
 }
 </style>

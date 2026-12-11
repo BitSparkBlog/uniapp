@@ -13,7 +13,7 @@
       v-for="cate in cates"
       v-else
       :key="cate.id"
-      class="cate hud-panel"
+      class="cate hud-frame hud-grid"
       :url="`/pages/articles/articles?cateId=${cate.id}&title=${encodeURIComponent(cate.name)}`"
       hover-class="cate--hover"
     >
@@ -55,14 +55,20 @@ export default {
   align-items: center;
   gap: 18rpx;
   margin-bottom: 14rpx;
-  padding: 24rpx;
-  border-left: 6rpx solid #e63946;
+  padding: 26rpx 22rpx;
+  min-height: 130rpx;
 
   &--hover {
-    background: #f8f8fa;
+    border-color: var(--hud-red);
+
+    .cate__name {
+      color: var(--hud-red);
+    }
   }
 
   &__body {
+    position: relative;
+    z-index: 1;
     flex: 1;
     min-width: 0;
   }
@@ -70,18 +76,21 @@ export default {
   &__name {
     font-size: 28rpx;
     font-weight: 700;
-    color: #26282d;
+    color: var(--hud-white);
   }
 
   &__desc {
     margin-top: 6rpx;
     font-size: 21rpx;
+    color: var(--hud-sub);
   }
 
   &__count {
+    position: relative;
+    z-index: 1;
     flex: none;
     font-size: 20rpx;
-    color: #e63946;
+    color: var(--hud-red);
   }
 }
 </style>

@@ -9,7 +9,7 @@
 
     <view v-if="loading" class="hud-state">// 加载中…</view>
     <view v-else-if="!records.length" class="hud-empty">暂无闪念</view>
-    <view v-for="item in records" :key="item.id" class="record hud-panel">
+    <view v-for="item in records" :key="item.id" class="record hud-frame hud-grid">
       <view class="record__head hud-mono">
         <text class="hud-red">// {{ item.mood || 'NOTE' }}</text>
         <text>{{ item.createTime }}</text>
@@ -77,27 +77,33 @@ export default {
 
 <style scoped lang="scss">
 .record {
+  position: relative;
   margin-bottom: 16rpx;
-  padding: 22rpx;
-  border-left: 6rpx solid #e63946;
+  padding: 24rpx 22rpx 20rpx;
 
   &__head {
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     gap: 12rpx;
     font-size: 19rpx;
-    color: #6b7280;
+    color: var(--hud-sub);
   }
 
   &__content {
-    margin: 14rpx 0;
+    position: relative;
+    z-index: 1;
+    margin: 16rpx 0;
     font-size: 28rpx;
     line-height: 1.7;
-    color: #26282d;
+    color: var(--hud-text);
     white-space: pre-wrap;
   }
 
   &__images {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8rpx;
@@ -106,15 +112,20 @@ export default {
   &__image {
     width: 100%;
     height: 190rpx;
-    background: #f4f4f6;
+    border: 1rpx solid var(--hud-line);
+    background: var(--hud-panel-2);
   }
 
   &__foot {
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12rpx;
-    margin-top: 16rpx;
+    margin-top: 18rpx;
+    padding-top: 14rpx;
+    border-top: 1rpx dashed var(--hud-line);
     font-size: 19rpx;
   }
 
@@ -122,7 +133,7 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 6rpx;
-    color: #e63946;
+    color: var(--hud-red);
   }
 }
 </style>

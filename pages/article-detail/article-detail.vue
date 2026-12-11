@@ -9,7 +9,7 @@
         <text class="hud-section__status"><text class="hud-section__dot" />ARTICLE</text>
       </view>
 
-      <view class="detail__head hud-panel">
+      <view class="detail__head hud-frame">
         <view class="detail__cate hud-mono" v-if="article.cateList && article.cateList.length">
           [ {{ article.cateList.map((c) => c.name).join(' / ') }} ]
         </view>
@@ -93,42 +93,52 @@ export default {
 <style scoped lang="scss">
 .detail {
   &__head {
-    padding: 24rpx;
-    border-left: 6rpx solid #e63946;
+    position: relative;
+    padding: 30rpx 26rpx 24rpx;
+
+    /* 标题区在角标面板内，给内容让出层级 */
+    > * {
+      position: relative;
+      z-index: 1;
+    }
   }
 
   &__cate {
     font-size: 20rpx;
-    color: #e63946;
+    color: var(--hud-red);
+    font-weight: 700;
   }
 
   &__title {
-    margin: 14rpx 0;
-    font-size: 38rpx;
+    margin: 16rpx 0;
+    font-size: 40rpx;
     font-weight: 800;
     line-height: 1.35;
-    color: #26282d;
+    color: var(--hud-white);
   }
 
   &__meta {
     display: flex;
     flex-wrap: wrap;
     gap: 18rpx;
+    padding-top: 14rpx;
+    border-top: 1rpx dashed var(--hud-line);
     font-size: 19rpx;
-    color: #6b7280;
+    color: var(--hud-sub);
   }
 
   &__cover {
     width: 100%;
     margin: 16rpx 0;
     display: block;
-    background: #26282d;
+    border: 1rpx solid var(--hud-line);
+    background: #232931;
   }
 
   &__body {
     padding: 24rpx;
     font-size: 27rpx;
-    color: #26282d;
+    color: var(--hud-text);
     word-break: break-all;
   }
 
