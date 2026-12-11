@@ -1,36 +1,39 @@
 <template>
   <view class="hud-page">
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">闪念</text>
-      <text class="hud-section__status"><text class="hud-section__dot" />MOMENTS</text>
-      <text class="hud-section__count hud-mono">{{ records.length }} 条</text>
-    </view>
+    <SectionTag title="闪念" status="MOMENTS" :count="`共 ${records.length} 条`" />
 
     <view v-if="loading" class="hud-state">// 加载中…</view>
     <view v-else-if="!records.length" class="hud-empty">暂无闪念</view>
-    <view v-for="item in records" :key="item.id" class="record hud-frame hud-grid">
+    <view v-for="(item, index) in records" :key="item.id" class="record hud-frame">
       <view class="record__head hud-mono">
-        <text class="hud-red">// {{ item.mood || 'NOTE' }}</text>
-        <text>{{ item.createTime }}</text>
+        <text class="record__no">[ {{ pad(index + 1) }} ]</text>
+        <text class="hud-red">// {{ (item.mood || 'NOTE').toUpperCase() }}</text>
+      </view>
+      <view class="record__meta hud-mono">
+        <image class="record__avatar" :src="avatar" mode="aspectFill" />
+        <text class="record__author">{{ siteName }}</text>
+        <text class="record__slash">/</text>
+        <text class="hud-sub">{{ item.createTime }}</text>
+        <text v-if="item.location" class="record__location">
+          <HudIcon name="location-dot" :size="20" /> {{ item.location }}
+        </text>
       </view>
       <view class="record__content">{{ item.content }}</view>
       <view v-if="item.images && item.images.length" class="record__images">
         <image
-          v-for="(img, index) in item.images"
-          :key="index"
+          v-for="(img, imgIndex) in item.images"
+          :key="imgIndex"
           class="record__image"
           :src="imageUrl(img)"
           mode="aspectFill"
           lazy-load
-          @tap="preview(item.images, index)"
+          @tap="preview(item.images, imgIndex)"
         />
       </view>
-      <view class="record__foot hud-mono">
-        <text v-if="item.location" class="record__location">
-          <HudIcon name="location-dot" :size="20" /> {{ item.location }}
-        </text>
-        <text class="hud-sub">{{ item.likeCount || 0 }} LIKE · {{ item.commentCount || 0 }} COMMENT</text>
+      <view class="record__actions hud-mono">
+        <text>♥ {{ item.likeCount || 0 }}</text>
+        <text>▤ {{ item.commentCount || 0 }}</text>
+        <text class="record__hint">// ENTRY_{{ pad(index + 1) }}</text>
       </view>
     </view>
   </view>
@@ -38,13 +41,19 @@
 
 <script>
 import HudIcon from '../../components/HudIcon.vue';
+import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
-import { image } from '../../utils/config.js';
+import { image, asset } from '../../utils/config.js';
 
 export default {
-  components: { HudIcon },
+  components: { HudIcon, SectionTag },
   data() {
-    return { loading: true, records: [] };
+    return { loading: true, records: [], siteName: 'Sam', profile: {} };
+  },
+  computed: {
+    avatar() {
+      return image(this.profile.avatar || '') || asset('default_avatar.png');
+    },
   },
   onLoad() {
     this.load();
@@ -54,11 +63,20 @@ export default {
   },
   methods: {
     imageUrl: image,
+    pad(n) {
+      return String(n).padStart(2, '0');
+    },
     async load() {
       this.loading = true;
       try {
-        const data = await section('recordList');
-        this.records = data.recordList || [];
+        const [recordData, webConfig] = await Promise.all([
+          section('recordList'),
+          section('webConfig').catch(() => ({})),
+        ]);
+        this.records = recordData.recordList || [];
+        const config = webConfig.webConfig || {};
+        if (config.name) this.siteName = config.name;
+        if (config.avatar) this.profile = { avatar: config.avatar };
       } catch (err) {
         uni.showToast({ title: err.message, icon: 'none' });
       } finally {
@@ -85,16 +103,57 @@ export default {
     position: relative;
     z-index: 1;
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    gap: 18rpx;
+    font-size: 20rpx;
+  }
+
+  &__no {
+    color: var(--hud-white);
+    font-weight: 700;
+  }
+
+  &__meta {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 12rpx;
-    font-size: 19rpx;
+    margin-top: 14rpx;
+    padding-bottom: 14rpx;
+    border-bottom: 1rpx solid var(--hud-line);
+    font-size: 20rpx;
+  }
+
+  &__avatar {
+    width: 40rpx;
+    height: 40rpx;
+    border: 1rpx solid var(--hud-line);
+    background: var(--hud-panel-2);
+  }
+
+  &__author {
+    color: var(--hud-white);
+    font-weight: 700;
+  }
+
+  &__slash {
     color: var(--hud-sub);
+  }
+
+  &__location {
+    display: inline-flex;
+    align-items: center;
+    gap: 6rpx;
+    margin-left: auto;
+    color: var(--hud-red);
   }
 
   &__content {
     position: relative;
     z-index: 1;
-    margin: 16rpx 0;
+    margin: 20rpx 0;
     font-size: 28rpx;
     line-height: 1.7;
     color: var(--hud-text);
@@ -116,24 +175,23 @@ export default {
     background: var(--hud-panel-2);
   }
 
-  &__foot {
+  &__actions {
     position: relative;
     z-index: 1;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 12rpx;
+    gap: 24rpx;
     margin-top: 18rpx;
     padding-top: 14rpx;
-    border-top: 1rpx dashed var(--hud-line);
-    font-size: 19rpx;
+    border-top: 1rpx solid var(--hud-line);
+    font-size: 20rpx;
+    color: var(--hud-sub);
   }
 
-  &__location {
-    display: inline-flex;
-    align-items: center;
-    gap: 6rpx;
-    color: var(--hud-red);
+  &__hint {
+    margin-left: auto;
+    font-size: 18rpx;
+    color: var(--hud-sub);
   }
 }
 </style>

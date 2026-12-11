@@ -1,36 +1,34 @@
 <template>
-  <!-- 文章卡：1px 硬边 + 四角 L 角标（网站 CardCard / hud-frame 语言） -->
+  <!--
+    网站 CardCard 移动端：长条文字卡（1px 硬边），左侧标题/摘要/元信息，
+    右侧 84px 缩略图；标题单行截断，置顶 TOP 方角徽标；无角标、无网格底。
+  -->
   <navigator
-    class="post-card hud-frame"
+    class="post-card"
+    :class="{ 'post-card--with-cover': cover }"
     :url="`/pages/article-detail/article-detail?id=${article.id}`"
     hover-class="post-card--hover"
   >
     <view class="post-card__body">
-      <view class="post-card__text">
-        <view class="post-card__title">
-          <text v-if="article.isTop === 1" class="post-card__pin">TOP</text>{{ article.title }}
-        </view>
-        <view class="post-card__desc">{{ article.abstract || article.seoDescription || '' }}</view>
+      <view class="post-card__title">
+        <text v-if="article.isTop === 1" class="post-card__pin">TOP</text>{{ article.title }}
       </view>
-      <image v-if="cover" class="post-card__thumb" :src="cover" mode="aspectFill" lazy-load />
+      <view class="post-card__desc">{{ article.abstract || article.seoDescription || '' }}</view>
+      <view class="post-card__meta">
+        <text class="post-card__cate">{{ category }}</text>
+        <text class="post-card__stat hud-mono"><text class="post-card__ico">◷</text> {{ shortDate }}</text>
+        <text class="post-card__stat hud-mono"><text class="post-card__ico">◉</text> {{ article.readCount || 0 }}</text>
+      </view>
     </view>
-    <view class="post-card__meta">
-      <text class="post-card__cate">{{ category }}</text>
-      <text class="hud-mono">{{ shortDate }}</text>
-      <text class="post-card__stat hud-mono">
-        <HudIcon name="eye" :size="18" /> {{ article.readCount || 0 }}
-      </text>
-    </view>
+    <image v-if="cover" class="post-card__thumb" :src="cover" mode="aspectFill" lazy-load />
   </navigator>
 </template>
 
 <script>
-import HudIcon from './HudIcon.vue';
 import { image } from '../utils/config.js';
 
 export default {
   name: 'PostCard',
-  components: { HudIcon },
   props: {
     article: { type: Object, required: true },
   },
@@ -52,38 +50,18 @@ export default {
 
 <style scoped lang="scss">
 .post-card {
-  display: block;
-  position: relative;
-  margin-bottom: 16rpx;
-  padding: 22rpx 20rpx 18rpx;
-  background: var(--hud-panel);
+  display: flex;
+  min-height: 236rpx;
+  padding: 32rpx;
   border: 1rpx solid var(--hud-line);
+  background: var(--hud-panel);
 
-  /* 四角 L 角标：自定义组件内补一份，避免小程序样式隔离导致全局伪元素不生效 */
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    width: 16rpx;
-    height: 16rpx;
-    pointer-events: none;
-  }
-
-  &::before {
-    top: -1rpx;
-    left: -1rpx;
-    border-top: 3rpx solid var(--hud-red);
-    border-left: 3rpx solid var(--hud-red);
-  }
-
-  &::after {
-    right: -1rpx;
-    bottom: -1rpx;
-    border-right: 3rpx solid var(--hud-red);
-    border-bottom: 3rpx solid var(--hud-red);
+  &--with-cover {
+    gap: 20rpx;
   }
 
   &--hover {
+    border-color: var(--hud-red);
     background: var(--hud-panel-2);
 
     .post-card__title {
@@ -93,77 +71,62 @@ export default {
 
   &__body {
     display: flex;
-    align-items: stretch;
-    gap: 16rpx;
-  }
-
-  &__text {
     flex: 1;
-    min-width: 0;
-    display: flex;
     flex-direction: column;
-    gap: 12rpx;
+    gap: 16rpx;
+    min-width: 0;
   }
 
   &__title {
     font-size: 30rpx;
     font-weight: 700;
-    line-height: 1.4;
+    line-height: 1.35;
     color: var(--hud-white);
-    display: block;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
-  /* 置顶徽标：1px 红框方角，对齐网站 .post-card__pin */
+  /* 置顶徽标：1px 红框方角，与网站一致 */
   &__pin {
     display: inline-block;
     margin-right: 12rpx;
-    padding: 2rpx 8rpx;
+    padding: 0 8rpx;
     border: 1rpx solid var(--hud-red);
     font-family: var(--hud-mono-font);
     font-size: 18rpx;
     font-weight: 700;
-    line-height: 1.4;
+    line-height: 1.6;
     vertical-align: 2rpx;
     color: var(--hud-red);
   }
 
   &__desc {
-    font-size: 22rpx;
-    line-height: 1.55;
-    color: var(--hud-sub);
     display: -webkit-box;
-    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-  }
-
-  &__thumb {
-    width: 170rpx;
-    height: 120rpx;
-    flex: none;
-    border: 1rpx solid var(--hud-line);
-    background: var(--hud-panel-2);
+    font-size: 24rpx;
+    line-height: 1.5;
+    color: var(--hud-sub);
   }
 
   &__meta {
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 18rpx;
-    margin-top: 18rpx;
-    padding-top: 14rpx;
-    border-top: 1rpx dashed var(--hud-line);
-    font-size: 19rpx;
-    color: var(--hud-sub);
+    gap: 20rpx;
+    min-width: 0;
+    margin-top: auto;
+    font-size: 22rpx;
+    line-height: 1;
     white-space: nowrap;
+    overflow: hidden;
   }
 
   &__cate {
     flex: none;
     color: var(--hud-red);
-    font-weight: 700;
   }
 
   &__stat {
@@ -171,7 +134,20 @@ export default {
     flex: none;
     align-items: center;
     gap: 6rpx;
-    margin-left: auto;
+    color: var(--hud-sub);
+  }
+
+  &__ico {
+    font-size: 20rpx;
+    line-height: 1;
+  }
+
+  &__thumb {
+    flex: none;
+    width: 168rpx;
+    height: 136rpx;
+    border: 1rpx solid var(--hud-line-2);
+    background: var(--hud-panel-2);
   }
 }
 </style>

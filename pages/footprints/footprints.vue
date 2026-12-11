@@ -1,11 +1,6 @@
 <template>
   <view class="hud-page">
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">足迹地图</text>
-      <text class="hud-section__status"><text class="hud-section__dot" />FOOTPRINT</text>
-      <text class="hud-section__count hud-mono">{{ list.length }} 站</text>
-    </view>
+    <SectionTag title="足迹地图" status="FOOTPRINT" :count="`共 ${list.length} 站`" />
 
     <view class="home-mark hud-frame" v-if="hasHome">
       <HudIcon name="location-dot" :size="28" />
@@ -32,11 +27,12 @@
 
 <script>
 import HudIcon from '../../components/HudIcon.vue';
+import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 import { image } from '../../utils/config.js';
 
 export default {
-  components: { HudIcon },
+  components: { HudIcon, SectionTag },
   data() {
     return { loading: true, list: [], home: null };
   },

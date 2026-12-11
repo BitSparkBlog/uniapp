@@ -3,25 +3,32 @@
     <view v-if="loading" class="hud-state">// 加载中…</view>
     <view v-else-if="!article" class="hud-empty">文章不存在或已删除</view>
     <block v-else>
-      <view class="hud-section">
-        <view class="hud-section__square" />
-        <text class="hud-section__title">文章详情</text>
-        <text class="hud-section__status"><text class="hud-section__dot" />ARTICLE</text>
-      </view>
-
-      <view class="detail__head hud-frame">
-        <view class="detail__cate hud-mono" v-if="article.cateList && article.cateList.length">
-          [ {{ article.cateList.map((c) => c.name).join(' / ') }} ]
-        </view>
-        <view class="detail__title">{{ article.title }}</view>
-        <view class="detail__meta hud-mono">
-          <text>{{ article.author || 'Sam' }}</text>
-          <text>{{ article.createTime }}</text>
-          <text>{{ article.readCount || 0 }} READ</text>
+      <!-- 封面 Hero：对齐网站 #article-hero，封面图 + 更深暗罩 + 居中白字方括号标题 -->
+      <view class="hero">
+        <image class="hero__bg" :src="heroImage" mode="aspectFill" />
+        <view class="hero__scrim" />
+        <view class="hero__inner">
+          <text class="hero__eyebrow hud-mono">// ARTICLE_FILE · NO.{{ pad(article.id) }}</text>
+          <view class="hero__title">
+            <text class="hero__bracket">[</text>
+            <text class="hero__title-text">{{ article.title }}</text>
+            <text class="hero__bracket">]</text>
+          </view>
         </view>
       </view>
+      <!-- Hero 底部读数条：分类 / 阅读 / 评论 / 时间（on-media 前景） -->
+      <view class="hero-meta hud-mono">
+        <text v-if="category" class="hero-meta__cate">{{ category }}</text>
+        <text class="hero-meta__item">◉ {{ article.readCount || 0 }}</text>
+        <text class="hero-meta__item">▤ {{ article.commentCount || 0 }}</text>
+        <text class="hero-meta__item">◷ {{ article.createTime }}</text>
+      </view>
 
-      <image v-if="cover" class="detail__cover" :src="cover" mode="widthFix" />
+      <!-- 引言：对齐网站 ArticleSummary -->
+      <view v-if="article.abstract" class="summary hud-panel">
+        <text class="summary__mark hud-mono">// ABSTRACT</text>
+        <text class="summary__text">{{ article.abstract }}</text>
+      </view>
 
       <!-- 正文：Markdown 转 rich-text，样式内联避免 rich-text 不支持 class -->
       <view class="detail__body hud-panel">
@@ -33,10 +40,10 @@
         <text v-for="tag in article.tagList" :key="tag.id" class="hud-tag"># {{ tag.name }}</text>
       </view>
 
-      <!-- 相邻文章 -->
+      <!-- 相邻文章：对齐网站 ArticleUpAndDown（内联方角按钮） -->
       <view class="detail__neighbors" v-if="prev || next">
-        <navigator v-if="prev" class="hud-btn" :url="`/pages/article-detail/article-detail?id=${prev.id}`">[ 上一篇 ]</navigator>
-        <navigator v-if="next" class="hud-btn" :url="`/pages/article-detail/article-detail?id=${next.id}`">[ 下一篇 ]</navigator>
+        <navigator v-if="prev" class="hud-btn" :url="`/pages/article-detail/article-detail?id=${prev.id}`">[ ← 上一篇 ]</navigator>
+        <navigator v-if="next" class="hud-btn" :url="`/pages/article-detail/article-detail?id=${next.id}`">[ 下一篇 → ]</navigator>
       </view>
     </block>
   </view>
@@ -44,7 +51,7 @@
 
 <script>
 import { section } from '../../utils/request.js';
-import { image } from '../../utils/config.js';
+import { image, asset } from '../../utils/config.js';
 import { markdownToHtml } from '../../utils/markdown.js';
 
 export default {
@@ -61,8 +68,17 @@ export default {
     cover() {
       return image((this.article && this.article.cover) || '');
     },
+    // 封面优先；无封面回退内置 Hero（对齐网站 heroImage 逻辑）
+    heroImage() {
+      return this.cover || asset('hero_black.jpg');
+    },
+    category() {
+      const list = (this.article && this.article.cateList) || [];
+      return list.length ? list.map((c) => c.name).join(' / ') : '';
+    },
     contentHtml() {
-      return markdownToHtml((this.article && this.article.content) || '');
+      // 正文里的相对图片路径要补站点域名，否则小程序 rich-text 无法加载
+      return markdownToHtml((this.article && this.article.content) || '', image);
     },
   },
   onLoad(options) {
@@ -70,6 +86,10 @@ export default {
     this.load();
   },
   methods: {
+    pad(value) {
+      const text = String(value || '');
+      return text.slice(0, 8).toUpperCase().padEnd(4, '0');
+    },
     async load() {
       this.loading = true;
       try {
@@ -92,52 +112,120 @@ export default {
 
 <style scoped lang="scss">
 .detail {
-  &__head {
-    position: relative;
-    padding: 30rpx 26rpx 24rpx;
+  padding: 0;
+  padding-bottom: 140rpx;
+}
 
-    /* 标题区在角标面板内，给内容让出层级 */
-    > * {
-      position: relative;
-      z-index: 1;
-    }
+.hero {
+  position: relative;
+  height: 560rpx;
+  overflow: hidden;
+  background: #232931;
+
+  &__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 
-  &__cate {
+  &__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 52%);
+  }
+
+  &__inner {
+    position: absolute;
+    z-index: 2;
+    top: 58%;
+    left: 50%;
+    width: 88%;
+    transform: translate(-50%, -50%);
+    color: var(--hud-on-media);
+    text-align: center;
+  }
+
+  &__eyebrow {
+    display: block;
+    margin-bottom: 20rpx;
     font-size: 20rpx;
+    letter-spacing: 0.14em;
+    color: var(--hud-on-media-sub);
+  }
+
+  &__title {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10rpx;
+    font-size: 40rpx;
+    font-weight: 700;
+    line-height: 1.35;
+    text-shadow: var(--hud-on-media-shadow);
+  }
+
+  &__title-text {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  &__bracket {
+    flex: none;
+    font-family: var(--hud-mono-font);
+    font-weight: 400;
+    color: var(--hud-on-media-red);
+  }
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20rpx;
+  padding: 18rpx 24rpx;
+  border-top: 1rpx solid var(--hud-line);
+  border-bottom: 1rpx solid var(--hud-line);
+  background: var(--hud-panel);
+  font-size: 20rpx;
+  color: var(--hud-sub);
+
+  &__cate {
     color: var(--hud-red);
     font-weight: 700;
   }
 
-  &__title {
-    margin: 16rpx 0;
-    font-size: 40rpx;
-    font-weight: 800;
-    line-height: 1.35;
-    color: var(--hud-white);
+  &__item {
+    white-space: nowrap;
+  }
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin: 24rpx 24rpx 0;
+  padding: 24rpx;
+
+  &__mark {
+    font-size: 20rpx;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--hud-red);
   }
 
-  &__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18rpx;
-    padding-top: 14rpx;
-    border-top: 1rpx dashed var(--hud-line);
-    font-size: 19rpx;
-    color: var(--hud-sub);
+  &__text {
+    font-size: 28rpx;
+    line-height: 1.7;
+    color: var(--hud-text);
   }
+}
 
-  &__cover {
-    width: 100%;
-    margin: 16rpx 0;
-    display: block;
-    border: 1rpx solid var(--hud-line);
-    background: #232931;
-  }
-
+.detail {
   &__body {
+    margin: 24rpx;
     padding: 24rpx;
-    font-size: 27rpx;
+    font-size: 28rpx;
     color: var(--hud-text);
     word-break: break-all;
   }
@@ -146,14 +234,14 @@ export default {
     display: flex;
     flex-wrap: wrap;
     gap: 12rpx;
-    margin-top: 20rpx;
+    margin: 0 24rpx;
   }
 
   &__neighbors {
     display: flex;
     justify-content: space-between;
     gap: 16rpx;
-    margin-top: 28rpx;
+    margin: 28rpx 24rpx 0;
   }
 }
 </style>

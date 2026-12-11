@@ -1,99 +1,111 @@
 <template>
   <view class="hud-page home">
-    <!-- HERO：居中大字 + 打字机主视觉 + 四角角标，图片放后端远程引用 -->
+    <!--
+      Hero：对齐网站 Slide 移动端——纯背景图 + 20% 暗罩 + 星空点 + 底部渐隐。
+      网站在 max-width:767px 用 CSS 隐藏打字机（.typed{display:none}），
+      故这里不放居中大字/打字机，只保留角标读数，避免观感偏离。
+    -->
     <view class="hero">
       <image class="hero__bg" :src="heroImage" mode="aspectFill" />
-      <view class="hero__scrim" />
-      <view class="hero__corner hero__corner--tl" />
-      <view class="hero__corner hero__corner--br" />
-      <view class="hero__content">
-        <view class="hero__eyebrow hud-mono">// {{ site.subtitle || 'PERSONAL BLOG' }}</view>
-        <view class="hero__title">{{ site.name || 'BITSPARK' }}</view>
-        <view class="hero__typed hud-mono">
-          <text class="hero__cursor">_</text>{{ typed }}
-        </view>
-        <view class="hero__desc">{{ site.description || profile.bio || '' }}</view>
-      </view>
-      <view class="hero__bar hud-mono">
-        <text class="hero__bar-live"><text class="hero__dot" /> SYSTEM ONLINE</text>
-        <text class="hero__bar-role">[ {{ profile.role || 'DEVELOPER' }} ]</text>
-        <text class="hero__bar-loc">{{ profile.location || '' }}</text>
+      <view class="hero__overlay" />
+      <view class="hero__fade" />
+      <view class="hero__inner">
+        <text class="hero__eyebrow hud-mono">// {{ site.subtitle || 'PERSONAL BLOG' }}</text>
+        <text class="hero__title">{{ site.name || 'BITSPARK' }}</text>
+        <text class="hero__sub hud-mono">[ {{ profile.role || 'DEVELOPER' }} ] · {{ profile.location || '' }}</text>
       </view>
     </view>
+    <HeroTicker />
 
-    <!-- 站点读数：横向柱状终端读数 -->
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">站点读数</text>
-      <text class="hud-section__status"><text class="hud-section__dot" />TELEMETRY</text>
-    </view>
-    <view v-if="hasStats" class="readout hud-panel">
-      <view v-for="item in readouts" :key="item.label" class="readout__row">
-        <text class="readout__label hud-mono">{{ item.label }}</text>
-        <view class="readout__track">
-          <view class="readout__bar" :style="{ width: item.pct + '%' }" />
-        </view>
-        <text class="readout__value hud-mono">{{ item.display }}</text>
+    <view class="home__content">
+      <!-- 轮播：网站全端展示，移动端隐藏文字层仅留图 + 翻页控件 -->
+      <SwiperBanner :raw="swiper" />
+
+      <!-- 分类入口：手机 2 列，网格底 + 左上/右下对角双角标 -->
+      <SectionTag title="分类导航" status="CATEGORIES" more-url="/pages/categories/categories" more-text="[ ALL → ]" />
+      <view class="cates">
+        <navigator
+          v-for="cate in cates"
+          :key="cate.id"
+          class="cate hud-grid"
+          :url="`/pages/articles/articles?cateId=${cate.id}&title=${encodeURIComponent(cate.name)}`"
+          hover-class="cate--hover"
+        >
+          <view class="cate__corner cate__corner--tl" />
+          <view class="cate__corner cate__corner--br" />
+          <view class="cate__icon"><HudIcon :name="cate.icon || 'directory'" :size="36" /></view>
+          <view class="cate__body">
+            <text class="cate__name">{{ cate.name }}</text>
+            <text class="cate__desc">{{ cate.description || '—' }}</text>
+            <text class="cate__count hud-mono"><text class="cate__dot" />共 {{ cate.articleCount }} 篇</text>
+          </view>
+        </navigator>
       </view>
-    </view>
-    <view v-else class="hud-empty">站点读数尚未生成</view>
 
-    <!-- 分类索引：网格底纹 + 四角角标 -->
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">分类索引</text>
-      <text class="hud-section__status"><text class="hud-section__dot" />INDEX</text>
-      <navigator class="hud-section__count" url="/pages/categories/categories">[ ALL → ]</navigator>
-    </view>
-    <view class="cates">
-      <navigator
-        v-for="cate in cates"
-        :key="cate.id"
-        class="cate hud-frame hud-grid"
-        :url="`/pages/articles/articles?cateId=${cate.id}&title=${encodeURIComponent(cate.name)}`"
-        hover-class="cate--hover"
-      >
-        <HudIcon :name="cate.icon || 'directory'" :size="40" />
-        <view class="cate__body">
-          <text class="cate__name">{{ cate.name }}</text>
-          <text class="cate__desc">{{ cate.description || '—' }}</text>
+      <!-- 最新文章：红方块 + 中文 + 绿点 LATEST，篇数在标签外 -->
+      <SectionTag title="最新文章" status="LATEST" more-url="/pages/articles/articles" more-text="[ MORE → ]" />
+      <view v-if="loading" class="hud-state">// 加载中…</view>
+      <view v-else-if="error" class="hud-state hud-state--error">// {{ error }}</view>
+      <view v-else-if="!articles.length" class="hud-empty">暂无文章</view>
+      <PostCard v-for="item in articles" v-else :key="item.id" :article="item" />
+
+      <!-- ===== 收尾版块：读数 → 标签 → 留言 → 友链 → 赞助（对齐网站首页） ===== -->
+      <SectionTag v-if="hasStats" title="站点读数" status="TELEMETRY" />
+      <view v-if="hasStats" class="readout hud-panel">
+        <view v-for="item in readouts" :key="item.label" class="readout__row">
+          <text class="readout__label hud-mono">{{ item.label }}</text>
+          <view class="readout__track"><view class="readout__bar" :style="{ width: item.pct + '%' }" /></view>
+          <text class="readout__value hud-mono">{{ item.display }}</text>
         </view>
-        <text class="cate__count hud-mono">{{ cate.articleCount }} 篇</text>
-      </navigator>
-    </view>
+      </view>
 
-    <!-- 最新文章 -->
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">最新文章</text>
-      <text class="hud-section__status"><text class="hud-section__dot" />LATEST</text>
-      <navigator class="hud-section__count" url="/pages/articles/articles">[ MORE → ]</navigator>
-    </view>
-    <view v-if="loading" class="hud-state">// 加载中…</view>
-    <view v-else-if="error" class="hud-state hud-state--error">// {{ error }}</view>
-    <view v-else-if="!articles.length" class="hud-empty">暂无文章</view>
-    <PostCard v-for="item in articles" v-else :key="item.id" :article="item" />
+      <SectionTag v-if="tags.length" title="标签索引" status="TAGS" />
+      <view v-if="tags.length" class="tags hud-panel">
+        <navigator
+          v-for="tag in tags"
+          :key="tag.id"
+          class="tag"
+          :url="`/pages/articles/articles?tagId=${tag.id}&title=${encodeURIComponent(tag.name)}`"
+        >
+          <text class="tag__name">{{ tag.name }}</text>
+          <text class="tag__count hud-mono">{{ tag.articleCount }}</text>
+        </navigator>
+      </view>
 
-    <!-- 快捷入口 -->
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">探索更多</text>
-    </view>
-    <view class="links">
-      <navigator class="link hud-panel" url="/pages/records/records" hover-class="link--hover">
-        <HudIcon name="record" :size="34" />
-        <text>闪念</text>
-        <text class="hud-mono link__arrow">→</text>
-      </navigator>
-      <navigator class="link hud-panel" url="/pages/footprints/footprints" hover-class="link--hover">
-        <HudIcon name="location-dot" :size="34" />
-        <text>足迹地图</text>
-        <text class="hud-mono link__arrow">→</text>
-      </navigator>
-      <navigator class="link hud-panel" url="/pages/about/about" hover-class="link--hover">
-        <HudIcon name="custom" :size="34" />
-        <text>关于作者</text>
-        <text class="hud-mono link__arrow">→</text>
+      <SectionTag v-if="wall.length" title="留言速览" status="GUESTBOOK" />
+      <view v-if="wall.length" class="wall">
+        <view v-for="msg in wall" :key="msg.id" class="wall__card hud-panel">
+          <view class="wall__head">
+            <text class="wall__name">{{ msg.nickname || msg.name || '匿名' }}</text>
+            <text class="wall__addr">{{ (msg.city || msg.location || '') }}</text>
+          </view>
+          <text class="wall__text">{{ msg.content }}</text>
+          <text class="wall__time hud-mono">{{ (msg.createTime || '').slice(0, 16) }}</text>
+        </view>
+      </view>
+
+      <SectionTag v-if="friends.length" title="友链索引" status="LINKS" />
+      <view v-if="friends.length" class="friends">
+        <navigator
+          v-for="(friend, i) in friends"
+          :key="friend.id"
+          class="friend hud-panel hud-frame"
+          :url="friend.url || ''"
+        >
+          <text class="friend__idx hud-mono">{{ pad(i + 1) }}</text>
+          <view class="friend__body">
+            <text class="friend__name">{{ friend.name }}</text>
+            <text class="friend__desc">{{ friend.description || '' }}</text>
+            <text class="friend__host hud-mono">{{ hostOf(friend.url || '') }}</text>
+          </view>
+          <text class="friend__arrow">↗</text>
+        </navigator>
+      </view>
+
+      <navigator class="cta hud-panel" url="/pages/about/about">
+        <text class="cta__tag hud-mono">// ABOUT</text>
+        <text class="cta__text">了解更多关于本站与作者</text>
+        <text class="cta__arrow">↗</text>
       </navigator>
     </view>
   </view>
@@ -102,11 +114,14 @@
 <script>
 import HudIcon from '../../components/HudIcon.vue';
 import PostCard from '../../components/PostCard.vue';
+import SectionTag from '../../components/SectionTag.vue';
+import HeroTicker from '../../components/HeroTicker.vue';
+import SwiperBanner from '../../components/SwiperBanner.vue';
 import { section } from '../../utils/request.js';
 import { asset } from '../../utils/config.js';
 
 export default {
-  components: { HudIcon, PostCard },
+  components: { HudIcon, PostCard, SectionTag, HeroTicker, SwiperBanner },
   data() {
     return {
       loading: true,
@@ -114,10 +129,12 @@ export default {
       site: {},
       profile: {},
       statis: {},
-      typed: 'LOADING SYSTEM...',
-      typedWords: [],
       cates: [],
       articles: [],
+      swiper: [],
+      tags: [],
+      wall: [],
+      friends: [],
     };
   },
   computed: {
@@ -145,12 +162,7 @@ export default {
     },
     hasStats() {
       const s = this.statis || {};
-      return (
-        (s.articleCount ?? 0) > 0 ||
-        (s.commentCount ?? 0) > 0 ||
-        (s.tagCount ?? 0) > 0 ||
-        (s.friendCount ?? 0) > 0
-      );
+      return (s.articleCount ?? 0) > 0 || (s.commentCount ?? 0) > 0 || (s.tagCount ?? 0) > 0 || (s.friendCount ?? 0) > 0;
     },
   },
   onLoad() {
@@ -160,54 +172,56 @@ export default {
     this.load().finally(() => uni.stopPullDownRefresh());
   },
   methods: {
+    pad(n) {
+      return String(n).padStart(2, '0');
+    },
+    hostOf(url) {
+      return String(url || '').replace(/^https?:\/\//, '').split('/')[0];
+    },
     async load() {
       this.loading = true;
       this.error = '';
       try {
-        const [webConfig, profile, statis, typedWords, cateList, articleData] = await Promise.all([
+        const [webConfig, profile, statis, cateList, articleData, swiperData, tagData, wallData, friendData] = await Promise.all([
           section('webConfig'),
           section('profile'),
           section('statis'),
-          section('typedWords'),
           section('cateList'),
           section('articleList', { page: 1, pageSize: 8, home: 1 }),
+          section('swiper').catch(() => ({})),
+          section('tagList').catch(() => ({})),
+          section('wall').catch(() => ({})),
+          section('friend').catch(() => ({})),
         ]);
         this.site = webConfig.webConfig || {};
         this.profile = profile.profile || {};
         this.statis = statis.statis || {};
-        this.typedWords = typedWords.typedWords || [];
-        this.cates = (cateList.cateList || []).filter((c) => c.showOnHome).slice(0, 8);
+        this.cates = (cateList.cateList || []).filter((c) => c.showOnHome !== false).slice(0, 6);
         this.articles = articleData.articleList || [];
-        this.startTyping();
+        this.swiper = swiperData.swiper || [];
+        this.tags = (tagData.tagList || []).filter((t) => (t.articleCount ?? 0) > 0).sort((a, b) => b.articleCount - a.articleCount).slice(0, 12);
+        this.wall = (wallData.wallList || []).slice(0, 3);
+        this.friends = (friendData.friendList || []).slice(0, 6);
       } catch (err) {
         this.error = err.message || '数据加载失败';
       } finally {
         this.loading = false;
       }
     },
-    startTyping() {
-      const words = this.typedWords.length ? this.typedWords : ['HELLO WORLD', 'WELCOME TO BITSPARK'];
-      let index = 0;
-      clearInterval(this._typingTimer);
-      this.typed = words[0];
-      this._typingTimer = setInterval(() => {
-        index = (index + 1) % words.length;
-        this.typed = words[index];
-      }, 2800);
-    },
-  },
-  onUnload() {
-    clearInterval(this._typingTimer);
   },
 };
 </script>
 
 <style scoped lang="scss">
+.home__content {
+  padding: 0 24rpx;
+}
+
+/* ---------------- Hero：对齐网站 Slide（移动端约 300px = 600rpx） ---------------- */
 .hero {
   position: relative;
-  height: 520rpx;
+  height: 600rpx;
   overflow: hidden;
-  border: 1rpx solid var(--hud-white);
   background: #232931;
 
   &__bg {
@@ -217,145 +231,181 @@ export default {
     height: 100%;
   }
 
-  /* 功能性压暗层（保证图上文字可读），非装饰性渐变 */
-  &__scrim {
+  &__overlay {
     position: absolute;
     inset: 0;
-    background: rgb(0 0 0 / 52%);
+    background: rgb(0 0 0 / 20%);
   }
 
-  /* 四角红色 L 角标：网站 hud-frame 的标志语言 */
-  &__corner {
+  /* 点阵星空：网站 Starry 粒子的低成本近似，纯 CSS 不占包体积 */
+  &__overlay::after {
+    content: '';
     position: absolute;
-    z-index: 3;
-    width: 28rpx;
-    height: 28rpx;
-
-    &--tl {
-      top: 10rpx;
-      left: 10rpx;
-      border-top: 3rpx solid var(--hud-on-media-red);
-      border-left: 3rpx solid var(--hud-on-media-red);
-    }
-
-    &--br {
-      right: 10rpx;
-      bottom: 10rpx;
-      border-right: 3rpx solid var(--hud-on-media-red);
-      border-bottom: 3rpx solid var(--hud-on-media-red);
-    }
+    inset: 0;
+    background-image: radial-gradient(circle, rgb(255 255 255 / 70%) 1rpx, transparent 1rpx);
+    background-size: 60rpx 60rpx;
+    opacity: 0.35;
   }
 
-  &__content {
-    position: relative;
+  &__fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 20%;
+    pointer-events: none;
+    background-image: linear-gradient(to top, var(--hud-panel-2), transparent);
+  }
+
+  &__inner {
+    position: absolute;
     z-index: 2;
-    height: 100%;
+    left: 0;
+    right: 0;
+    top: 46%;
+    transform: translateY(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 0 40rpx 60rpx;
+    gap: 12rpx;
+    padding: 0 40rpx;
     text-align: center;
-    color: #ffffff;
+    color: var(--hud-on-media);
   }
 
   &__eyebrow {
     font-size: 20rpx;
-    letter-spacing: 0.18em;
-    color: #d8dbe2;
+    letter-spacing: 0.14em;
+    color: var(--hud-on-media-sub);
   }
 
   &__title {
-    margin: 18rpx 0 8rpx;
-    font-size: 72rpx;
+    font-size: 60rpx;
     font-weight: 800;
     letter-spacing: 0.14em;
-    line-height: 1.1;
-    color: #ffffff;
-    text-shadow: 0 2rpx 10rpx rgb(0 0 0 / 70%);
+    line-height: 1.15;
+    color: var(--hud-on-media);
+    text-shadow: 0 2rpx 12rpx rgb(0 0 0 / 70%);
   }
 
-  &__typed {
-    max-width: 100%;
-    font-size: 30rpx;
-    line-height: 1.5;
-    letter-spacing: 0.06em;
+  &__sub {
+    font-size: 22rpx;
+    letter-spacing: 0.08em;
     color: var(--hud-on-media-red);
     text-shadow: 0 2rpx 6rpx rgb(0 0 0 / 80%);
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+  }
+}
+
+/* ---------------- 分类卡：网格底 + 对角双角标 + 左图标右文字 ---------------- */
+.cates {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
+.cate {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  min-width: 0;
+  padding: 28rpx 16rpx 20rpx;
+  border: 1rpx solid var(--hud-line);
+  background-color: var(--hud-panel);
+  overflow: hidden;
+
+  &--hover {
+    border-color: var(--hud-red);
+
+    .cate__name {
+      color: var(--hud-red);
+    }
   }
 
-  &__cursor {
-    margin-right: 4rpx;
-    animation: hud-caret 1s steps(2, end) infinite;
+  &__corner {
+    position: absolute;
+    z-index: 1;
+    width: 14rpx;
+    height: 14rpx;
+
+    &--tl {
+      top: 6rpx;
+      left: 6rpx;
+      border-top: 3rpx solid var(--hud-red);
+      border-left: 3rpx solid var(--hud-red);
+    }
+
+    &--br {
+      right: 6rpx;
+      bottom: 6rpx;
+      border-right: 3rpx solid var(--hud-red);
+      border-bottom: 3rpx solid var(--hud-red);
+    }
+  }
+
+  &__icon {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    padding-top: 2rpx;
+  }
+
+  &__body {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6rpx;
+  }
+
+  &__name {
+    font-size: 26rpx;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--hud-white);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 
   &__desc {
-    max-width: 92%;
-    margin-top: 16rpx;
-    font-size: 22rpx;
-    line-height: 1.6;
-    color: #e8e8e8;
-  }
-
-  &__bar {
-    position: absolute;
-    z-index: 3;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    gap: 20rpx;
-    padding: 14rpx 24rpx;
-    border-top: 1rpx solid rgb(255 255 255 / 18%);
-    background: rgb(0 0 0 / 55%);
     font-size: 18rpx;
-    color: #d8dbe2;
-    letter-spacing: 0.08em;
+    line-height: 1.35;
+    color: var(--hud-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  &__bar-live {
+  &__count {
     display: inline-flex;
     align-items: center;
-    gap: 8rpx;
-    color: var(--hud-on-media-red);
-  }
-
-  &__bar-role {
-    color: var(--hud-on-media-red);
-  }
-
-  &__bar-loc {
-    margin-left: auto;
+    gap: 6rpx;
+    margin-top: 4rpx;
+    font-size: 18rpx;
+    color: var(--hud-sub);
   }
 
   &__dot {
-    width: 10rpx;
-    height: 10rpx;
-    background: var(--hud-on-media-red);
-    animation: hud-blink 1.2s steps(2, end) infinite;
+    width: 8rpx;
+    height: 8rpx;
+    background: var(--hud-red);
   }
 }
 
-@keyframes hud-caret {
-  50% {
-    opacity: 0;
-  }
-}
-
-/* 站点读数：横向柱状终端读数 */
+/* ---------------- 收尾版块 ---------------- */
 .readout {
-  padding: 8rpx 24rpx;
+  padding: 12rpx 24rpx;
 
   &__row {
     display: flex;
     align-items: center;
     gap: 18rpx;
     padding: 16rpx 0;
-    border-bottom: 1rpx solid var(--hud-line-2);
+    border-bottom: 1rpx solid var(--hud-line);
 
     &:last-child {
       border-bottom: none;
@@ -364,9 +414,8 @@ export default {
 
   &__label {
     flex: none;
-    width: 150rpx;
-    font-size: 19rpx;
-    letter-spacing: 0.06em;
+    width: 160rpx;
+    font-size: 20rpx;
     color: var(--hud-sub);
   }
 
@@ -380,7 +429,6 @@ export default {
   &__bar {
     height: 100%;
     background: var(--hud-red);
-    transition: width 0.4s ease-out;
   }
 
   &__value {
@@ -393,24 +441,102 @@ export default {
   }
 }
 
-.cates {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12rpx;
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rpx;
 
-  .cate {
+  .tag {
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+    min-width: 160rpx;
+    flex: 1 1 auto;
+    padding: 18rpx 16rpx;
+    border-right: 1rpx solid var(--hud-line);
+    border-bottom: 1rpx solid var(--hud-line);
+
+    &__name {
+      flex: 1;
+      min-width: 0;
+      font-size: 24rpx;
+      font-weight: 700;
+      color: var(--hud-white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &__count {
+      flex: none;
+      font-size: 20rpx;
+      color: var(--hud-sub);
+    }
+  }
+}
+
+.wall {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12rpx;
+    padding: 24rpx;
+  }
+
+  &__head {
     display: flex;
     align-items: center;
     gap: 12rpx;
-    min-height: 130rpx;
-    padding: 20rpx 16rpx;
+  }
 
-    &--hover {
-      border-color: var(--hud-red);
+  &__name {
+    font-size: 24rpx;
+    font-weight: 700;
+    color: var(--hud-white);
+  }
 
-      .cate__name {
-        color: var(--hud-red);
-      }
+  &__addr {
+    margin-left: auto;
+    font-size: 20rpx;
+    color: var(--hud-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__text {
+    font-size: 26rpx;
+    line-height: 1.6;
+    color: var(--hud-text);
+  }
+
+  &__time {
+    font-size: 20rpx;
+    color: var(--hud-sub);
+  }
+}
+
+.friends {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+
+  .friend {
+    display: flex;
+    align-items: center;
+    gap: 16rpx;
+    padding: 24rpx;
+
+    &__idx {
+      position: relative;
+      z-index: 1;
+      flex: none;
+      font-size: 20rpx;
+      color: var(--hud-red);
     }
 
     &__body {
@@ -420,58 +546,63 @@ export default {
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 6rpx;
+      gap: 4rpx;
     }
 
     &__name {
       font-size: 26rpx;
       font-weight: 700;
       color: var(--hud-white);
-      overflow: hidden;
       white-space: nowrap;
+      overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    &__desc {
-      font-size: 18rpx;
+    &__desc,
+    &__host {
+      font-size: 20rpx;
       color: var(--hud-sub);
-      overflow: hidden;
       white-space: nowrap;
+      overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    &__count {
+    &__host {
+      font-family: var(--hud-mono-font);
+    }
+
+    &__arrow {
       position: relative;
       z-index: 1;
       flex: none;
-      align-self: flex-end;
-      font-size: 18rpx;
-      color: var(--hud-red);
+      color: var(--hud-sub);
     }
   }
 }
 
-.links {
+.cta {
   display: flex;
-  flex-direction: column;
-  gap: 12rpx;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 4rpx;
+  padding: 28rpx;
 
-  .link {
-    display: flex;
-    align-items: center;
-    gap: 16rpx;
-    padding: 24rpx 22rpx;
+  &__tag {
+    flex: none;
+    font-size: 22rpx;
+    font-weight: 700;
+    color: var(--hud-red);
+  }
+
+  &__text {
+    flex: 1;
     font-size: 26rpx;
     color: var(--hud-text);
+  }
 
-    &__arrow {
-      margin-left: auto;
-      color: var(--hud-red);
-    }
-
-    &--hover {
-      border-color: var(--hud-red);
-    }
+  &__arrow {
+    flex: none;
+    color: var(--hud-sub);
   }
 }
 </style>

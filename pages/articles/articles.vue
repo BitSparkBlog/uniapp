@@ -1,13 +1,9 @@
 <template>
   <view class="hud-page articles">
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">{{ title }}</text>
-      <text class="hud-section__status"><text class="hud-section__dot" />INDEX</text>
-      <text class="hud-section__count hud-mono">{{ total }} 篇</text>
-    </view>
+    <SectionTag :title="title" status="INDEX" :count="`共 ${total} 篇`" />
 
-    <view v-if="!loading && !error && !articles.length" class="hud-empty">当前分类暂无文章</view>
+    <view v-if="loading" class="hud-state">// 加载中…</view>
+    <view v-else-if="!articles.length" class="hud-empty">当前分类暂无文章</view>
     <PostCard v-for="item in articles" :key="item.id" :article="item" />
 
     <view class="hud-state" v-if="loadingMore">// 加载中…</view>
@@ -18,10 +14,11 @@
 
 <script>
 import PostCard from '../../components/PostCard.vue';
+import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 
 export default {
-  components: { PostCard },
+  components: { PostCard, SectionTag },
   data() {
     return {
       loading: true,
@@ -34,11 +31,13 @@ export default {
       total: 0,
       totalPages: 0,
       cateId: '',
+      tagId: '',
       title: '文章索引',
     };
   },
   onLoad(options) {
     this.cateId = options.cateId || '';
+    this.tagId = options.tagId || '';
     this.title = options.title ? decodeURIComponent(options.title) : '文章索引';
     this.loadPage(1);
   },
@@ -58,6 +57,7 @@ export default {
           page,
           pageSize: this.pageSize,
           cateId: this.cateId,
+          tagId: this.tagId,
         });
         const list = data.articleList || [];
         const pagination = data.articlePagination || {};

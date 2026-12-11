@@ -25,6 +25,9 @@ page {
   --hud-red: #e63946;
   --hud-red-soft: rgb(230 57 70 / 10%);
   --hud-on-media-red: #ff5964;
+  --hud-on-media: #ffffff;
+  --hud-on-media-sub: #d8dbe2;
+  --hud-typed-color: #1a1d24;
   --hud-line: #dcdce1;
   --hud-line-2: #ececf0;
   --hud-grid: #f0f1f5;

@@ -11,16 +11,20 @@ function escapeHtml(text) {
     .replace(/>/g, '&gt;');
 }
 
-function inline(text) {
+/** 内联渲染：resolveUrl 用于把正文相对图片路径补成小程序可加载的完整 URL */
+function inline(text, resolveUrl) {
+  const toUrl = (raw) => (resolveUrl ? resolveUrl(raw) : raw);
   let value = escapeHtml(text);
-  value = value.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%;height:auto;" />');
+  value = value.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) =>
+    `<img src="${toUrl(src)}" alt="${alt}" style="max-width:100%;height:auto;" />`
+  );
   value = value.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" style="color:#e63946;">$1</a>');
   value = value.replace(/`([^`]+)`/g, '<code style="color:#e63946;background:#f4f4f6;">$1</code>');
   value = value.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   return value;
 }
 
-export function markdownToHtml(source) {
+export function markdownToHtml(source, resolveUrl) {
   if (!source) return '';
   const lines = String(source).replace(/\r\n/g, '\n').split('\n');
   const out = [];
@@ -30,7 +34,7 @@ export function markdownToHtml(source) {
 
   const flushList = () => {
     if (!listBuffer.length) return;
-    out.push(`<ul>${listBuffer.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`);
+    out.push(`<ul>${listBuffer.map((item) => `<li>${inline(item, resolveUrl)}</li>`).join('')}</ul>`);
     listBuffer = [];
   };
   const flushCode = () => {
@@ -62,7 +66,7 @@ export function markdownToHtml(source) {
     if (heading) {
       flushList();
       const level = Math.min(heading[1].length, 4) + 1;
-      out.push(`<h${level} style="color:#26282d;font-weight:700;">${inline(heading[2])}</h${level}>`);
+      out.push(`<h${level} style="color:#26282d;font-weight:700;">${inline(heading[2], resolveUrl)}</h${level}>`);
       continue;
     }
     if (/^\s*[-*+]\s+/.test(line)) {
@@ -71,7 +75,7 @@ export function markdownToHtml(source) {
     }
     if (/^\s*>\s?/.test(line)) {
       flushList();
-      out.push(`<blockquote style="border-left:4px solid #e63946;padding-left:8px;color:#6b7280;">${inline(line.replace(/^\s*>\s?/, ''))}</blockquote>`);
+      out.push(`<blockquote style="border-left:4px solid #e63946;padding-left:8px;color:#6b7280;">${inline(line.replace(/^\s*>\s?/, ''), resolveUrl)}</blockquote>`);
       continue;
     }
     if (/^\s*(---|\*\*\*)\s*$/.test(line)) {
@@ -80,7 +84,7 @@ export function markdownToHtml(source) {
       continue;
     }
     flushList();
-    out.push(`<p style="margin:8px 0;line-height:1.75;">${inline(line)}</p>`);
+    out.push(`<p style="margin:8px 0;line-height:1.75;">${inline(line, resolveUrl)}</p>`);
   }
   flushList();
   flushCode();

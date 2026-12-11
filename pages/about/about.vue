@@ -1,10 +1,6 @@
 <template>
   <view class="hud-page">
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">关于作者</text>
-      <text class="hud-section__status"><text class="hud-section__dot" />ABOUT</text>
-    </view>
+    <SectionTag title="关于作者" status="ABOUT" />
 
     <view class="profile hud-frame">
       <image class="profile__avatar" :src="avatar" mode="aspectFill" />
@@ -15,24 +11,15 @@
       </view>
     </view>
 
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">简介</text>
-    </view>
+    <SectionTag title="简介" />
     <view class="bio hud-panel">{{ profile.bio || site.description || '—' }}</view>
 
-    <view v-if="tags.length" class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">标签</text>
-    </view>
+    <SectionTag v-if="tags.length" title="标签" />
     <view v-if="tags.length" class="tags">
       <text v-for="(tag, index) in tags" :key="index" class="hud-tag">{{ tag }}</text>
     </view>
 
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">站点信息</text>
-    </view>
+    <SectionTag title="站点信息" />
     <view class="meta hud-panel">
       <view class="meta__row hud-mono"><text>SITE</text><text>{{ site.name || 'BITSPARK' }}</text></view>
       <view class="meta__row hud-mono"><text>SUBTITLE</text><text>{{ site.subtitle || '—' }}</text></view>
@@ -40,10 +27,7 @@
       <view class="meta__row hud-mono"><text>URL</text><text class="hud-red">{{ origin }}</text></view>
     </view>
 
-    <view class="hud-section">
-      <view class="hud-section__square" />
-      <text class="hud-section__title">更多</text>
-    </view>
+    <SectionTag title="更多" />
     <view class="links">
       <navigator class="link hud-panel" url="/pages/footprints/footprints" hover-class="link--hover">
         <HudIcon name="location-dot" :size="32" />
@@ -61,11 +45,12 @@
 
 <script>
 import HudIcon from '../../components/HudIcon.vue';
+import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 import { asset, image, SITE_ORIGIN } from '../../utils/config.js';
 
 export default {
-  components: { HudIcon },
+  components: { HudIcon, SectionTag },
   data() {
     return { site: {}, profile: {} };
   },
