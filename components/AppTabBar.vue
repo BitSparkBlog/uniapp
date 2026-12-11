@@ -1,5 +1,5 @@
 <template>
-  <!-- HUD 硬工业风底部导航：1px 顶边 + 细网格底 + 等宽终端编号 + 选中红指示条/角标 -->
+  <!-- HUD 硬工业风底部导航：1px 顶边 + 细网格底 + 图标/文字，选中态用红色强调 -->
   <view class="tabbar">
     <view
       v-for="item in tabs"
@@ -9,7 +9,6 @@
       hover-class="tabbar__item--hover"
       @tap="go(item.url)"
     >
-      <text class="tabbar__num hud-mono">{{ item.num }}</text>
       <view class="tabbar__icon">
         <HudIcon :name="item.icon" :size="18" unit="px" />
       </view>
@@ -22,17 +21,17 @@
 import HudIcon from './HudIcon.vue';
 
 const TABS = [
-  { key: 'index', num: '01', name: '首页', icon: 'home-5', url: '/pages/index/index' },
-  { key: 'articles', num: '02', name: '文章', icon: 'file-list-3', url: '/pages/articles/articles' },
-  { key: 'records', num: '03', name: '闪念', icon: 'chat-3', url: '/pages/records/records' },
-  { key: 'about', num: '04', name: '关于', icon: 'information', url: '/pages/about/about' },
+  { key: 'index', name: '首页', icon: 'home-5', url: '/pages/index/index' },
+  { key: 'articles', name: '文章', icon: 'file-list-3', url: '/pages/articles/articles' },
+  { key: 'records', name: '闪念', icon: 'chat-3', url: '/pages/records/records' },
+  { key: 'about', name: '关于', icon: 'information', url: '/pages/about/about' },
 ];
 
 export default {
   name: 'AppTabBar',
   components: { HudIcon },
   props: {
-    /** 当前页标识，对应 TABS[].key，决定红条高亮 */
+    /** 当前页标识，对应 TABS[].key，决定红色高亮态 */
     active: { type: String, default: '' },
   },
   data() {
@@ -68,43 +67,20 @@ export default {
   background-size: 14px 14px;
 
   &__item {
-    position: relative;
     display: flex;
     flex: 1;
     min-width: 0;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
     color: var(--hud-sub);
     transition: color 180ms ease-out, background-color 180ms ease-out;
 
-    /* 选中：2px 顶部红条 + 右上角红色 L 角标，延续 HUD 四角语言 */
+    /* 选中态：只靠红色图标/文字，不加数字或边框指示器 */
     &--active {
-      color: var(--hud-white);
+      color: var(--hud-red);
 
-      &::before {
-        content: '';
-        position: absolute;
-        top: -1px;
-        right: 0;
-        left: 0;
-        height: 2px;
-        background: var(--hud-red);
-      }
-
-      &::after {
-        content: '';
-        position: absolute;
-        top: 5px;
-        right: 5px;
-        width: 6px;
-        height: 6px;
-        border-top: 1.5px solid var(--hud-red);
-        border-right: 1.5px solid var(--hud-red);
-      }
-
-      .tabbar__num,
       .tabbar__icon {
         color: var(--hud-red);
       }
@@ -118,14 +94,6 @@ export default {
       background: var(--hud-panel-2);
       color: var(--hud-white);
     }
-  }
-
-  &__num {
-    font-family: var(--hud-mono-font);
-    font-size: 9px;
-    line-height: 1;
-    letter-spacing: 0.08em;
-    color: var(--hud-sub);
   }
 
   &__icon {
