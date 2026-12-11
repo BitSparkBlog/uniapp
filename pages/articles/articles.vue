@@ -1,0 +1,84 @@
+<template>
+  <view class="hud-page articles">
+    <view class="hud-section">
+      <view class="hud-section__square" />
+      <text class="hud-section__title">{{ title }}</text>
+      <text class="hud-section__status"><text class="hud-section__dot" />INDEX</text>
+      <text class="hud-section__count hud-mono">{{ total }} 篇</text>
+    </view>
+
+    <view v-if="!loading && !error && !articles.length" class="hud-empty">当前分类暂无文章</view>
+    <PostCard v-for="item in articles" :key="item.id" :article="item" />
+
+    <view class="hud-state" v-if="loadingMore">// 加载中…</view>
+    <view class="hud-state hud-sub" v-else-if="articles.length && finished">// 已加载全部 {{ total }} 篇</view>
+    <view class="hud-state hud-state--error" v-else-if="error">// {{ error }}</view>
+  </view>
+</template>
+
+<script>
+import PostCard from '../../components/PostCard.vue';
+import { section } from '../../utils/request.js';
+
+export default {
+  components: { PostCard },
+  data() {
+    return {
+      loading: true,
+      loadingMore: false,
+      error: '',
+      finished: false,
+      articles: [],
+      page: 1,
+      pageSize: 12,
+      total: 0,
+      totalPages: 0,
+      cateId: '',
+      title: '文章索引',
+    };
+  },
+  onLoad(options) {
+    this.cateId = options.cateId || '';
+    this.title = options.title ? decodeURIComponent(options.title) : '文章索引';
+    this.loadPage(1);
+  },
+  onPullDownRefresh() {
+    this.loadPage(1).finally(() => uni.stopPullDownRefresh());
+  },
+  onReachBottom() {
+    if (!this.finished && !this.loadingMore) this.loadPage(this.page + 1);
+  },
+  methods: {
+    async loadPage(page) {
+      if (page === 1) this.loading = true;
+      else this.loadingMore = true;
+      this.error = '';
+      try {
+        const data = await section('articleList', {
+          page,
+          pageSize: this.pageSize,
+          cateId: this.cateId,
+        });
+        const list = data.articleList || [];
+        const pagination = data.articlePagination || {};
+        this.articles = page === 1 ? list : this.articles.concat(list);
+        this.page = pagination.page || page;
+        this.total = pagination.total || 0;
+        this.totalPages = pagination.totalPages || 0;
+        this.finished = this.page >= this.totalPages;
+      } catch (err) {
+        this.error = err.message || '加载失败';
+      } finally {
+        this.loading = false;
+        this.loadingMore = false;
+      }
+    },
+  },
+};
+</script>
+
+<style scoped>
+.articles {
+  min-height: 100vh;
+}
+</style>

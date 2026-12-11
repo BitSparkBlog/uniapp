@@ -1,0 +1,71 @@
+/* HUD 设计系统 — 小程序端
+ * 与 frontend-vue/src/styles/hud.scss 同源：黑白红硬边、主红 #e63946。
+ * 保留 uni-app 内置变量名，值改为 HUD 色板，避免三方组件样式跑偏。
+ */
+
+/* HUD 专用变量 */
+$hud-bg: #e8e8e8;
+$hud-panel: #ffffff;
+$hud-text: #26282d;
+$hud-sub: #6b7280;
+$hud-red: #e63946;
+$hud-line: #dcdce1;
+$hud-panel-2: #f8f8fa;
+$hud-on-media: #ffffff;
+$hud-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+
+/* 行为相关颜色 */
+$uni-color-primary: #e63946;
+$uni-color-success: #e63946;
+$uni-color-warning: #e63946;
+$uni-color-error: #e63946;
+
+/* 文字基本颜色 */
+$uni-text-color: #26282d;
+$uni-text-color-inverse: #ffffff;
+$uni-text-color-grey: #6b7280;
+$uni-text-color-placeholder: #9aa0aa;
+$uni-text-color-disable: #c0c0c0;
+
+/* 背景颜色 */
+$uni-bg-color: #ffffff;
+$uni-bg-color-grey: #f8f8fa;
+$uni-bg-color-hover: #f4f4f6;
+$uni-bg-color-mask: rgba(0, 0, 0, 0.5);
+
+/* 边框颜色 */
+$uni-border-color: #dcdce1;
+
+/* 文字尺寸 */
+$uni-font-size-sm: 12px;
+$uni-font-size-base: 14px;
+$uni-font-size-lg: 16px;
+
+/* 图片尺寸 */
+$uni-img-size-sm: 20px;
+$uni-img-size-base: 26px;
+$uni-img-size-lg: 40px;
+
+/* 圆角：HUD 硬边，只保留头像用的 circle */
+$uni-border-radius-sm: 0;
+$uni-border-radius-base: 0;
+$uni-border-radius-lg: 0;
+$uni-border-radius-circle: 50%;
+
+/* 间距 */
+$uni-spacing-row-sm: 5px;
+$uni-spacing-row-base: 10px;
+$uni-spacing-row-lg: 15px;
+$uni-spacing-col-sm: 4px;
+$uni-spacing-col-base: 8px;
+$uni-spacing-col-lg: 12px;
+
+$uni-opacity-disabled: 0.3;
+
+/* 文章场景相关 */
+$uni-color-title: #26282d;
+$uni-font-size-title: 20px;
+$uni-color-subtitle: #6b7280;
+$uni-font-size-subtitle: 16px;
+$uni-color-paragraph: #26282d;
+$uni-font-size-paragraph: 14px;

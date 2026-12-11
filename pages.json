@@ -1,0 +1,84 @@
+{
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "BITSPARK",
+				"navigationBarBackgroundColor": "#26282d",
+				"navigationBarTextStyle": "white",
+				"backgroundColor": "#e8e8e8",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/article-detail/article-detail",
+			"style": {
+				"navigationBarTitleText": "文章详情",
+				"navigationBarBackgroundColor": "#26282d",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/articles/articles",
+			"style": {
+				"navigationBarTitleText": "文章索引",
+				"navigationBarBackgroundColor": "#26282d",
+				"navigationBarTextStyle": "white",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/categories/categories",
+			"style": {
+				"navigationBarTitleText": "分类索引",
+				"navigationBarBackgroundColor": "#26282d",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/records/records",
+			"style": {
+				"navigationBarTitleText": "闪念",
+				"navigationBarBackgroundColor": "#26282d",
+				"navigationBarTextStyle": "white",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/footprints/footprints",
+			"style": {
+				"navigationBarTitleText": "足迹",
+				"navigationBarBackgroundColor": "#26282d",
+				"navigationBarTextStyle": "white"
+			}
+		},
+		{
+			"path": "pages/about/about",
+			"style": {
+				"navigationBarTitleText": "关于",
+				"navigationBarBackgroundColor": "#26282d",
+				"navigationBarTextStyle": "white"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "BITSPARK",
+		"navigationBarBackgroundColor": "#26282d",
+		"backgroundColor": "#e8e8e8",
+		"backgroundTextStyle": "light"
+	},
+	"tabBar": {
+		"color": "#6b7280",
+		"selectedColor": "#e63946",
+		"backgroundColor": "#26282d",
+		"borderStyle": "black",
+		"list": [
+			{ "pagePath": "pages/index/index", "text": "首页" },
+			{ "pagePath": "pages/articles/articles", "text": "文章" },
+			{ "pagePath": "pages/records/records", "text": "闪念" },
+			{ "pagePath": "pages/about/about", "text": "关于" }
+		]
+	},
+	"uniIdRouter": {}
+}
