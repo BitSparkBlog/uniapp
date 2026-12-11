@@ -32,7 +32,7 @@
 
     <!-- 移动端导航抽屉：对齐网站 SidebarNav 的右侧抽屉 + 遮罩 -->
     <view v-if="menuOpen" class="nav-mask" @tap="closeMenu" />
-    <view v-if="menuOpen" class="nav-drawer hud-frame">
+    <view v-if="menuOpen" class="nav-drawer hud-frame" :style="{ paddingTop: totalHeight + 'px' }">
       <view class="nav-drawer__head">
         <view class="nav-drawer__head-banner" />
         <view class="nav-drawer__identity">
@@ -398,12 +398,16 @@ export default {
   border-top: 0;
   border-right: 0;
   border-bottom: 0;
+  /* 上内边距走内联：用胶囊算出的 totalHeight 让抽屉内容整体避开胶囊 */
+  padding-right: 24rpx;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 24rpx);
+  padding-left: 24rpx;
   background-color: var(--hud-panel);
   color: var(--hud-text);
 
   &__head {
     position: relative;
-    padding: 48rpx 28rpx 28rpx;
+    padding: 16rpx 16rpx 24rpx;
     border-bottom: 1rpx solid var(--hud-line);
   }
 
@@ -466,8 +470,8 @@ export default {
   /* 对齐网站 SidebarNav：44px→88rpx 红框方钮、红图标；旧版是 [ X ] 文本 */
   &__close {
     position: absolute;
-    top: 36rpx;
-    right: 36rpx;
+    top: 24rpx;
+    right: 24rpx;
     z-index: 2;
     display: inline-flex;
     width: 88rpx;
@@ -490,7 +494,7 @@ export default {
 
   &__scroll {
     flex: 1;
-    padding-bottom: 40rpx;
+    padding-bottom: 16rpx;
   }
 }
 
