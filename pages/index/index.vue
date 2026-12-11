@@ -1,5 +1,5 @@
 <template>
-  <view class="hud-page home" :class="themeClass">
+  <view class="hud-page hud-page--tabbar home" :class="themeClass">
     <AppHeader ref="header" overlay />
     <!--
       Hero：严格对齐网站 Slide 移动端（max-width:767px）——
@@ -230,8 +230,8 @@ export default {
   padding-top: 0;
   padding-right: 0;
   padding-left: 0;
-  /* 保留全局的 tabBar 安全距离 */
-  padding-bottom: 140rpx;
+  /* 与全局 .hud-page--tabbar 一致：导航高度 + 安全区 + 收尾留白 */
+  padding-bottom: calc(var(--hud-tabbar-height) + env(safe-area-inset-bottom) + 28rpx);
 }
 
 .home__content {

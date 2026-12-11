@@ -56,15 +56,16 @@ export default {
   bottom: 0;
   left: 0;
   display: flex;
-  height: 56px;
+  /* 安全区不能吃掉 56px 内容行：总高 = 内容行 + 安全区 */
+  height: calc(var(--hud-tabbar-height) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid var(--hud-line);
   background-color: var(--hud-panel);
-  /* 细网格底：与 .hud-grid 同语言 */
+  /* 细网格底：与网站 .hud-grid 的 14px 网格逐值对齐 */
   background-image:
-    linear-gradient(to right, var(--hud-grid) 1rpx, transparent 1rpx),
-    linear-gradient(to bottom, var(--hud-grid) 1rpx, transparent 1rpx);
-  background-size: 28rpx 28rpx;
+    linear-gradient(to right, var(--hud-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hud-grid) 1px, transparent 1px);
+  background-size: 14px 14px;
 
   &__item {
     position: relative;
@@ -76,8 +77,9 @@ export default {
     justify-content: center;
     gap: 3px;
     color: var(--hud-sub);
+    transition: color 180ms ease-out, background-color 180ms ease-out;
 
-    /* 选中：顶部红色指示条 + 右上角红色角标，呼应 HUD 四角语言 */
+    /* 选中：2px 顶部红条 + 右上角红色 L 角标，延续 HUD 四角语言 */
     &--active {
       color: var(--hud-white);
 
@@ -85,30 +87,36 @@ export default {
         content: '';
         position: absolute;
         top: -1px;
+        right: 0;
         left: 0;
-        width: 100%;
-        height: 3px;
+        height: 2px;
         background: var(--hud-red);
       }
 
       &::after {
         content: '';
         position: absolute;
-        top: 6px;
-        right: 8px;
+        top: 5px;
+        right: 5px;
         width: 6px;
         height: 6px;
-        background: var(--hud-red);
+        border-top: 1.5px solid var(--hud-red);
+        border-right: 1.5px solid var(--hud-red);
       }
 
       .tabbar__num,
       .tabbar__icon {
         color: var(--hud-red);
       }
+
+      .tabbar__label {
+        font-weight: 700;
+      }
     }
 
     &--hover {
       background: var(--hud-panel-2);
+      color: var(--hud-white);
     }
   }
 
@@ -116,6 +124,7 @@ export default {
     font-family: var(--hud-mono-font);
     font-size: 9px;
     line-height: 1;
+    letter-spacing: 0.08em;
     color: var(--hud-sub);
   }
 
@@ -131,6 +140,12 @@ export default {
     font-size: 10px;
     line-height: 1;
     white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabbar__item {
+    transition: none;
   }
 }
 </style>

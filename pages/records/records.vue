@@ -1,5 +1,5 @@
 <template>
-  <view class="hud-page" :class="themeClass">
+  <view class="hud-page hud-page--tabbar" :class="themeClass">
     <AppHeader />
     <SectionTag title="闪念" status="MOMENTS" :count="`共 ${records.length} 条`" />
 

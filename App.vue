@@ -47,6 +47,8 @@ page {
   --hud-nav-solid: rgba(255, 255, 255, 0.92);
   --hud-mono-font: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   --hud-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  /* 自定义底部导航固定高度：组件与页面留白共用，避免安全区下内容被遮住 */
+  --hud-tabbar-height: 56px;
 
   background-color: var(--hud-bg);
   /* 点阵底纹：与网站 body 一致（22px 网格 / 1px 圆点）。
@@ -155,6 +157,11 @@ button {
   background-color: var(--hud-bg);
   background-image: radial-gradient(circle, var(--hud-dot) 1px, transparent 1px);
   background-size: 22px 22px;
+}
+
+/* 挂了自定义底部导航的页面：把导航高度 + 安全区留出来，最后一张卡不被压住 */
+.hud-page--tabbar {
+  padding-bottom: calc(var(--hud-tabbar-height) + env(safe-area-inset-bottom) + 28rpx);
 }
 
 /* 板块标题：红方块 + 中文 + 状态点 + 等宽状态词（对应网页 .section-tag） */
