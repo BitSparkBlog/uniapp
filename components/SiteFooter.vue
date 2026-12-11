@@ -1,7 +1,7 @@
 <template>
   <view class="site-footer-wrap">
     <!-- 网站 TheFooter 的小动物：悬浮在底部，tab 页压在自定义导航上沿 -->
-    <view class="footer-animals" :class="{ 'footer-animals--tab': isTabRoute }" aria-hidden="true">
+    <view class="footer-animals" aria-hidden="true">
       <image class="footer-animals__art" :src="animalsSrc" mode="widthFix" @error="onAnimalsError" />
     </view>
 
@@ -77,13 +77,6 @@ const DIST_FALLBACKS = {
   beian: `${SITE_ORIGIN}/dist/assets/beian-B4EdljQb.png`,
 };
 
-const TAB_ROUTES = [
-  'pages/index/index',
-  'pages/articles/articles',
-  'pages/records/records',
-  'pages/about/about',
-];
-
 /** 网站页脚快速导航映射到小程序已有页面，避免留死链 */
 const LINKS = [
   { name: '标签墙', url: '/pages/articles/articles', tab: true },
@@ -113,11 +106,6 @@ export default {
     },
     isDark() {
       return themeState.isDark;
-    },
-    isTabRoute() {
-      const pages = getCurrentPages();
-      const route = pages.length ? pages[pages.length - 1].route : '';
-      return TAB_ROUTES.indexOf(route) >= 0;
     },
     brandLogoSrc() {
       const config = this.webConfig || {};
@@ -186,22 +174,38 @@ export default {
 </script>
 
 <style scoped lang="scss">
-/* 页脚小动物：固定悬浮，tab 页压在自定义导航上沿；不拦截点击 */
+/* 页脚容器作为定位基准，让小动物贴在页脚顶边 */
+.site-footer-wrap {
+  position: relative;
+}
+
+/* 页脚小动物：与网站 TheFooter 一致，底边贴页脚顶边再下压 16px，
+   形成趴在 site-footer 上沿的效果；不拦截点击 */
 .footer-animals {
-  position: fixed;
+  position: absolute;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom) - 16px);
+  bottom: 100%;
   left: 0;
-  z-index: 89;
+  z-index: 2;
   display: flex;
   justify-content: center;
   pointer-events: none;
+  transform: translateY(16px);
 
-  &--tab {
-    bottom: calc(var(--hud-tabbar-height) + env(safe-area-inset-bottom) - 16px);
+  /* 淡出到页面背景，避免悬浮态出现底色断层 */
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 16px;
+    left: 0;
+    width: 100%;
+    height: 60%;
+    background: linear-gradient(to top, var(--hud-bg), transparent);
   }
 
   &__art {
+    position: relative;
+    z-index: 1;
     display: block;
     width: 100%;
     max-width: 660px;
