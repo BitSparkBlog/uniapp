@@ -36,9 +36,9 @@ export default {
   width: 100%;
   height: 68rpx;
   overflow: hidden;
-  background: var(--hud-panel-2);
-  border-top: 1rpx solid var(--hud-line);
-  border-bottom: 1rpx solid var(--hud-line);
+  background: var(--hud-ticker-bg);
+  border-top: 1rpx solid var(--hud-ticker-line);
+  border-bottom: 1rpx solid var(--hud-ticker-line);
 
   &__track {
     display: flex;
@@ -72,7 +72,7 @@ export default {
   }
 
   &__label {
-    color: var(--hud-sub);
+    color: var(--hud-ticker-text);
   }
 }
 

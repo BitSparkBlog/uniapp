@@ -1,19 +1,14 @@
 <template>
   <view class="hud-page home">
     <!--
-      Hero：对齐网站 Slide 移动端——纯背景图 + 20% 暗罩 + 星空点 + 底部渐隐。
-      网站在 max-width:767px 用 CSS 隐藏打字机（.typed{display:none}），
-      故这里不放居中大字/打字机，只保留角标读数，避免观感偏离。
+      Hero：严格对齐网站 Slide 移动端（max-width:767px）——
+      满宽背景图 + 20% 暗罩 + 星空点 + 底部渐隐；Typed 在移动端隐藏，
+      因此这里不放居中大字，避免观感偏离。
     -->
     <view class="hero">
       <image class="hero__bg" :src="heroImage" mode="aspectFill" />
       <view class="hero__overlay" />
       <view class="hero__fade" />
-      <view class="hero__inner">
-        <text class="hero__eyebrow hud-mono">// {{ site.subtitle || 'PERSONAL BLOG' }}</text>
-        <text class="hero__title">{{ site.name || 'BITSPARK' }}</text>
-        <text class="hero__sub hud-mono">[ {{ profile.role || 'DEVELOPER' }} ] · {{ profile.location || '' }}</text>
-      </view>
     </view>
     <HeroTicker />
 
@@ -118,7 +113,7 @@ import SectionTag from '../../components/SectionTag.vue';
 import HeroTicker from '../../components/HeroTicker.vue';
 import SwiperBanner from '../../components/SwiperBanner.vue';
 import { section } from '../../utils/request.js';
-import { asset } from '../../utils/config.js';
+import { asset, image } from '../../utils/config.js';
 
 export default {
   components: { HudIcon, PostCard, SectionTag, HeroTicker, SwiperBanner },
@@ -126,8 +121,7 @@ export default {
     return {
       loading: true,
       error: '',
-      site: {},
-      profile: {},
+      webConfig: {},
       statis: {},
       cates: [],
       articles: [],
@@ -138,8 +132,11 @@ export default {
     };
   },
   computed: {
+    // 与网站 HomeView.heroImage 同源：优先后台配置的浅色 Hero，深色兜底，
+    // 最后才用远程内置图；image() 负责把 /image/... 相对路径补全域名。
     heroImage() {
-      return asset('hero_black.jpg');
+      const cfg = this.webConfig || {};
+      return image(cfg.homeBgLight || '') || image(cfg.homeBgDark || '') || asset('hero_black.jpg');
     },
     // 异量纲读数用对数压缩：数量级差异大时小指标也可见（与网站日志轴同源）
     readouts() {
@@ -182,9 +179,8 @@ export default {
       this.loading = true;
       this.error = '';
       try {
-        const [webConfig, profile, statis, cateList, articleData, swiperData, tagData, wallData, friendData] = await Promise.all([
+        const [webConfig, statis, cateList, articleData, swiperData, tagData, wallData, friendData] = await Promise.all([
           section('webConfig'),
-          section('profile'),
           section('statis'),
           section('cateList'),
           section('articleList', { page: 1, pageSize: 8, home: 1 }),
@@ -193,8 +189,7 @@ export default {
           section('wall').catch(() => ({})),
           section('friend').catch(() => ({})),
         ]);
-        this.site = webConfig.webConfig || {};
-        this.profile = profile.profile || {};
+        this.webConfig = webConfig.webConfig || {};
         this.statis = statis.statis || {};
         this.cates = (cateList.cateList || []).filter((c) => c.showOnHome !== false).slice(0, 6);
         this.articles = articleData.articleList || [];
@@ -213,86 +208,74 @@ export default {
 </script>
 
 <style scoped lang="scss">
+/* Hero 必须满宽：网站 .slide 不在 TheContainer 内，不能被页面左右留白吃掉 */
+.home {
+  padding-top: 0;
+  padding-right: 0;
+  padding-left: 0;
+  /* 保留全局的 tabBar 安全距离 */
+  padding-bottom: 140rpx;
+}
+
 .home__content {
   padding: 0 24rpx;
 }
 
-/* ---------------- Hero：对齐网站 Slide（移动端约 300px = 600rpx） ---------------- */
+/* ---------------- Hero：对齐网站 Slide 移动端 300px = 600rpx ---------------- */
 .hero {
   position: relative;
+  width: 100%;
   height: 600rpx;
   overflow: hidden;
   background: #232931;
 
+  /* 用 image 组件而不是 WXSS background-image：远程图走 downloadFile 域名校验，
+     且小程序端对 CSS url() 的编译差异会导致背景图被吞掉 */
   &__bg {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    display: block;
     width: 100%;
     height: 100%;
   }
 
   &__overlay {
     position: absolute;
-    inset: 0;
-    background: rgb(0 0 0 / 20%);
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.2);
   }
 
   /* 点阵星空：网站 Starry 粒子的低成本近似，纯 CSS 不占包体积 */
   &__overlay::after {
     content: '';
     position: absolute;
-    inset: 0;
-    background-image: radial-gradient(circle, rgb(255 255 255 / 70%) 1rpx, transparent 1rpx);
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.7) 1rpx, transparent 1rpx);
     background-size: 60rpx 60rpx;
     opacity: 0.35;
   }
 
+  /* 网站 .slide--ticker 的渐隐目标是滚动条背景，不是页面面板色 */
   &__fade {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
+    z-index: 2;
     height: 20%;
     pointer-events: none;
-    background-image: linear-gradient(to top, var(--hud-panel-2), transparent);
-  }
-
-  &__inner {
-    position: absolute;
-    z-index: 2;
-    left: 0;
-    right: 0;
-    top: 46%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12rpx;
-    padding: 0 40rpx;
-    text-align: center;
-    color: var(--hud-on-media);
-  }
-
-  &__eyebrow {
-    font-size: 20rpx;
-    letter-spacing: 0.14em;
-    color: var(--hud-on-media-sub);
-  }
-
-  &__title {
-    font-size: 60rpx;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    line-height: 1.15;
-    color: var(--hud-on-media);
-    text-shadow: 0 2rpx 12rpx rgb(0 0 0 / 70%);
-  }
-
-  &__sub {
-    font-size: 22rpx;
-    letter-spacing: 0.08em;
-    color: var(--hud-on-media-red);
-    text-shadow: 0 2rpx 6rpx rgb(0 0 0 / 80%);
+    background-image: linear-gradient(to top, var(--hud-ticker-bg), transparent);
   }
 }
 

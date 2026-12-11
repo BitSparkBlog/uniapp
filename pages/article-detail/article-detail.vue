@@ -60,6 +60,7 @@ export default {
       loading: true,
       id: '',
       article: null,
+      webConfig: {},
       prev: null,
       next: null,
     };
@@ -68,9 +69,15 @@ export default {
     cover() {
       return image((this.article && this.article.cover) || '');
     },
-    // 封面优先；无封面回退内置 Hero（对齐网站 heroImage 逻辑）
+    // 与网站 ArticleView 同源：文章封面优先 → 后台主题 Hero → 内置兜底图
     heroImage() {
-      return this.cover || asset('hero_black.jpg');
+      if (this.cover) return this.cover;
+      const webConfig = this.webConfig || {};
+      return (
+        image(webConfig.homeBgLight || '') ||
+        image(webConfig.homeBgDark || '') ||
+        asset('hero_black.jpg')
+      );
     },
     category() {
       const list = (this.article && this.article.cateList) || [];
@@ -93,8 +100,12 @@ export default {
     async load() {
       this.loading = true;
       try {
-        const data = await section('articleDetail', { id: this.id });
+        const [data, webConfigData] = await Promise.all([
+          section('articleDetail', { id: this.id }),
+          section('webConfig').catch(() => ({})),
+        ]);
         this.article = data.articleDetail || null;
+        this.webConfig = webConfigData.webConfig || {};
         this.prev = data.articlePrev || null;
         this.next = data.articleNext || null;
         if (this.article) {
@@ -118,21 +129,33 @@ export default {
 
 .hero {
   position: relative;
-  height: 560rpx;
+  width: 100%;
+  /* 网站 Slide 移动端固定 300px = 600rpx */
+  height: 600rpx;
   overflow: hidden;
   background: #232931;
 
   &__bg {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    display: block;
     width: 100%;
     height: 100%;
   }
 
   &__scrim {
     position: absolute;
-    inset: 0;
-    background: rgb(0 0 0 / 52%);
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    /* 网站浅色模式文章 Hero 暗罩为 52% */
+    background: rgba(0, 0, 0, 0.52);
   }
 
   &__inner {

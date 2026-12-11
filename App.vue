@@ -19,6 +19,10 @@ page {
   --hud-bg: #e8e8e8;
   --hud-panel: #ffffff;
   --hud-panel-2: #f8f8fa;
+  /* Hero 底部滚动条：浅色模式与网站 --hud-ticker-* 逐值对齐 */
+  --hud-ticker-bg: #f8f8fa;
+  --hud-ticker-line: #dcdce1;
+  --hud-ticker-text: #6b7280;
   --hud-text: #26282d;
   --hud-white: #1a1d24;
   --hud-sub: #6b7280;
@@ -27,6 +31,8 @@ page {
   --hud-on-media-red: #ff5964;
   --hud-on-media: #ffffff;
   --hud-on-media-sub: #d8dbe2;
+  /* 图片上白字投影：与网站浅色模式 --hud-on-media-shadow 对齐 */
+  --hud-on-media-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
   --hud-typed-color: #1a1d24;
   --hud-line: #dcdce1;
   --hud-line-2: #ececf0;
