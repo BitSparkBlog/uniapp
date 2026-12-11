@@ -29,6 +29,7 @@ const GLYPHS = {
   import: '\uf447', // ri-import-line
   'arrow-left-s': '\uea64', // ri-arrow-left-s-line（轮播上一张 / 网站 angle-left）
   'arrow-right-s': '\uea6e', // ri-arrow-right-s-line（轮播下一张 / 网站 angle-right）
+  close: '\ueb99', // ri-close-line（抽屉关闭 / 网站 xmark）
 };
 
 /** 兼容后端分类里存的 Remix 类名，以及旧 SVG 文件名 */
@@ -43,6 +44,9 @@ const ALIASES = {
   'ri-arrow-right-s-line': 'arrow-right-s',
   'angle-left': 'arrow-left-s',
   'angle-right': 'arrow-right-s',
+  'ri-close-line': 'close',
+  xmark: 'close',
+  close: 'close',
   bars: 'menu',
   'location-dot': 'location',
   location: 'location',

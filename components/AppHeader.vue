@@ -42,7 +42,7 @@
             <text class="nav-drawer__sub">{{ webConfig.role || 'DEVELOPER' }} · {{ webConfig.subtitle || '' }}</text>
           </view>
         </view>
-        <view class="nav-drawer__close hud-mono" @tap="closeMenu">[ X ]</view>
+        <view class="nav-drawer__close" aria-label="关闭导航" @tap="closeMenu"><HudIcon name="close" :size="32" /></view>
         <text v-if="webConfig.bio" class="nav-drawer__bio">{{ webConfig.bio }}</text>
       </view>
 
@@ -483,12 +483,21 @@ export default {
     text-overflow: ellipsis;
   }
 
+  /* 对齐网站 SidebarNav：44px→88rpx 红框方钮、红图标；旧版是 [ X ] 文本 */
   &__close {
     position: absolute;
-    top: 28rpx;
-    right: 24rpx;
-    font-size: 22rpx;
-    color: var(--hud-sub);
+    top: 36rpx;
+    right: 36rpx;
+    z-index: 2;
+    display: inline-flex;
+    width: 88rpx;
+    height: 88rpx;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 1rpx solid var(--hud-red);
+    background: transparent;
+    color: var(--hud-red);
   }
 
   &__bio {
