@@ -2,8 +2,8 @@
   <view class="hud-page hud-page--tabbar articles" :class="themeClass">
     <AppHeader />
 
-    <!-- 分类筛选：HUD 硬边索引条，分类数据由 cateList 接口返回 -->
-    <view class="cate-filter">
+    <!-- 分类筛选：HUD 硬边索引条，全宽 + 滚动吸顶；top 贴固定顶栏下沿 -->
+    <view class="cate-filter" :style="{ top: navHeight + 'px' }">
       <view class="cate-filter__head">
         <view class="cate-filter__square" />
         <text class="cate-filter__label hud-mono">CATEGORY</text>
@@ -69,6 +69,8 @@ export default {
   components: { AppHeader, AppTabBar, PostCard },
   data() {
     return {
+      statusBarHeight: 20,
+      contentHeight: 60,
       loading: true,
       loadingMore: false,
       error: '',
@@ -88,6 +90,10 @@ export default {
     };
   },
   computed: {
+    /** 与 AppHeader.totalHeight 同算法，吸顶时停在固定顶栏下沿 */
+    navHeight() {
+      return this.statusBarHeight + this.contentHeight;
+    },
     categoryTabs() {
       return [{ id: '', name: '全部' }].concat(
         this.categories.map((item) => ({ id: item.id, name: item.name }))
@@ -104,6 +110,7 @@ export default {
     },
   },
   onLoad(options) {
+    this.initNavMetrics();
     this.cateId = options.cateId || '';
     this.tagId = options.tagId || '';
     this.keyword = options.keyword ? decodeURIComponent(options.keyword) : '';
@@ -117,6 +124,31 @@ export default {
     if (!this.loading && !this.finished && !this.loadingMore) this.loadPage(this.page + 1);
   },
   methods: {
+    /** 与 AppHeader.initMetrics 相同的胶囊推算，保证吸顶 top 精确贴住顶栏下沿 */
+    initNavMetrics() {
+      let info = {};
+      try {
+        info = uni.getSystemInfoSync() || {};
+      } catch (err) {
+        info = {};
+      }
+      const statusBarHeight = info.statusBarHeight || 20;
+      let rect = null;
+      try {
+        if (uni && typeof uni.getMenuButtonBoundingClientRect === 'function') {
+          rect = uni.getMenuButtonBoundingClientRect();
+        }
+      } catch (err) {
+        rect = null;
+      }
+      this.statusBarHeight = statusBarHeight;
+      if (rect && rect.height > 0 && rect.top > 0) {
+        const gap = Math.max(0, Math.round(rect.top - statusBarHeight));
+        this.contentHeight = gap * 2 + Math.round(rect.height);
+      } else {
+        this.contentHeight = 60;
+      }
+    },
     pad(value) {
       return String(value).padStart(2, '0');
     },
@@ -187,13 +219,22 @@ export default {
   min-height: 100vh;
 }
 
-/* 分类索引条：固定 px，避免 rpx 在宽视口放大；无圆角、无阴影 */
+/* 分类索引条：固定 px，避免 rpx 在宽视口放大；无圆角、无阴影。
+   负 margin 抵消 .hud-page 左右 20rpx padding 实现屏幕全宽，
+   再用同值 padding 把内容对齐回页面网格；sticky 吸顶停在固定顶栏下沿。 */
 .cate-filter {
+  position: sticky;
+  /* 压在正文之上、固定顶栏（z-index 1000）之下 */
+  z-index: 99;
   display: flex;
   height: 34px;
   /* 替代原 SectionTag 的上间距，固定 px 避免宽视口放大 */
   margin-top: 20px;
+  margin-right: -20rpx;
   margin-bottom: 16px;
+  margin-left: -20rpx;
+  padding-right: 20rpx;
+  padding-left: 20rpx;
   align-items: stretch;
   overflow: hidden;
   border: 1px solid var(--hud-line);
