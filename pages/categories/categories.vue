@@ -24,6 +24,8 @@
         </view>
       </navigator>
     </view>
+
+    <SiteFooter />
   </view>
 </template>
 

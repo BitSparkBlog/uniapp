@@ -16,8 +16,10 @@ import {
 	createSSRApp
 } from 'vue'
 import themeState from './utils/theme.js'
+import SiteFooter from './components/SiteFooter.vue'
 export function createApp() {
 	const app = createSSRApp(App)
+	app.component('SiteFooter', SiteFooter)
 	// 自定义底部导航：tab 页显示时隐藏原生 tabBar，保留 pages.json 配置仅供 switchTab 路由
 	const TAB_ROUTES = [
 		'pages/index/index',

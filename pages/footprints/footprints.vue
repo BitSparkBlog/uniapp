@@ -23,6 +23,8 @@
       </view>
       <image v-if="coverOf(item)" class="foot__cover" :src="coverOf(item)" mode="aspectFill" lazy-load />
     </view>
+
+    <SiteFooter />
   </view>
 </template>
 

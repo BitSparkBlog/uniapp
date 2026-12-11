@@ -42,6 +42,7 @@
       </navigator>
     </view>
 
+    <SiteFooter />
     <AppTabBar active="about" />
   </view>
 </template>

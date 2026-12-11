@@ -34,6 +34,15 @@ const GLYPHS = {
   'file-list-3': '\uecef', // ri-file-list-3-line（底部导航 · 文章）
   'chat-3': '\ueb51', // ri-chat-3-line（底部导航 · 闪念）
   information: '\uee59', // ri-information-line（底部导航 · 关于）
+  // 页脚社交：码点均从 Remix Icon 4.6.0 配套 CSS 查证
+  github: '\uedca', // ri-github-fill
+  qq: '\uf03a', // ri-qq-fill
+  wechat: '\uf2b5', // ri-wechat-fill
+  weibo: '\uf2b9', // ri-weibo-fill
+  zhihu: '\uf2d8', // ri-zhihu-fill
+  article: '\uea7d', // ri-article-fill（网站 csdn 映射）
+  'book-2': '\uead2', // ri-book-2-fill（网站 juejin 映射）
+  link: '\ueeb2', // ri-link（gitee 等无品牌字形时兜底）
 };
 
 /** 兼容后端分类里存的 Remix 类名，以及旧 SVG 文件名 */
@@ -70,6 +79,19 @@ const ALIASES = {
   article: 'file-list-3',
   record: 'chat-3',
   about: 'information',
+  'ri-github-fill': 'github',
+  'ri-gitee-fill': 'link',
+  gitee: 'link',
+  'ri-qq-fill': 'qq',
+  'ri-wechat-fill': 'wechat',
+  weixin: 'wechat',
+  'ri-weibo-fill': 'weibo',
+  'ri-zhihu-fill': 'zhihu',
+  'ri-article-fill': 'article',
+  csdn: 'article',
+  'ri-book-2-fill': 'book-2',
+  juejin: 'book-2',
+  'ri-link': 'link',
 };
 
 let started = false;

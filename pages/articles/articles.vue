@@ -14,6 +14,7 @@
     <view class="hud-state hud-sub" v-else-if="articles.length && finished">// 已加载全部 {{ total }} 篇</view>
     <view class="hud-state hud-state--error" v-else-if="error">// {{ error }}</view>
 
+    <SiteFooter />
     <AppTabBar active="articles" />
   </view>
 </template>

@@ -108,6 +108,7 @@
       </navigator>
     </view>
 
+    <SiteFooter />
     <AppTabBar active="index" />
   </view>
 </template>

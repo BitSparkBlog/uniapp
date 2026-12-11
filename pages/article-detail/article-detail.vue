@@ -47,6 +47,8 @@
         <navigator v-if="next" class="hud-btn" :url="`/pages/article-detail/article-detail?id=${next.id}`">[ 下一篇 → ]</navigator>
       </view>
     </block>
+
+    <SiteFooter />
   </view>
 </template>
 

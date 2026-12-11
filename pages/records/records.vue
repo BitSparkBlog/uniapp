@@ -38,6 +38,7 @@
       </view>
     </view>
 
+    <SiteFooter />
     <AppTabBar active="records" />
   </view>
 </template>
