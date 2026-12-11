@@ -237,6 +237,10 @@ export default {
 .home__content {
   /* Web .container-page 移动端左右各 10px → 20rpx */
   padding: 0 20rpx;
+  /* Web body 点阵底：22px 网格 / 1px 圆点，颜色走 --hud-dot（深浅各一套）。
+     首页内容区显式承一层，避免长页面滚动时 page 根节点底纹被 WebView 吞掉。 */
+  background-image: radial-gradient(circle, var(--hud-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 /* 文章列表卡间距：对齐网站 grid gap-3.5（14px → 28rpx） */

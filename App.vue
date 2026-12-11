@@ -49,9 +49,10 @@ page {
   --hud-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 
   background-color: var(--hud-bg);
-  /* 点阵底纹：与网站 22px 圆点一致 */
-  background-image: radial-gradient(circle, var(--hud-dot) 1rpx, transparent 1rpx);
-  background-size: 44rpx 44rpx;
+  /* 点阵底纹：与网站 body 一致（22px 网格 / 1px 圆点）。
+     这里必须用 px：rpx 会随视口缩放，1rpx 圆点在 375 宽下只有 0.5px，肉眼几乎不可见。 */
+  background-image: radial-gradient(circle, var(--hud-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
   color: var(--hud-text);
   font-family: var(--hud-font);
   font-size: 28rpx;
@@ -152,8 +153,8 @@ button {
   padding-bottom: 140rpx;
   /* page 节点背景不受页面根节点 class 控制，这里显式铺一层随主题变化的底色 */
   background-color: var(--hud-bg);
-  background-image: radial-gradient(circle, var(--hud-dot) 1rpx, transparent 1rpx);
-  background-size: 44rpx 44rpx;
+  background-image: radial-gradient(circle, var(--hud-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 /* 板块标题：红方块 + 中文 + 状态点 + 等宽状态词（对应网页 .section-tag） */
