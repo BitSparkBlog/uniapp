@@ -2,7 +2,7 @@
   <view class="site-footer-wrap">
     <!-- 网站 TheFooter 的小动物：悬浮在底部，tab 页压在自定义导航上沿 -->
     <view class="footer-animals" :class="{ 'footer-animals--tab': isTabRoute }" aria-hidden="true">
-      <image class="footer-animals__art" :src="animalsSrc" mode="widthFix" />
+      <image class="footer-animals__art" :src="animalsSrc" mode="widthFix" @error="onAnimalsError" />
     </view>
 
     <view class="site-footer">
@@ -50,7 +50,7 @@
         <view class="site-footer__bottom">
           <view class="beian-list">
             <view v-for="item in beian" :key="item.type" class="beian-link" @tap="copyLink(item.url)">
-              <image class="beian-link__icon" :src="beianIcon(item.type)" mode="aspectFit" />
+              <image class="beian-link__icon" :src="beianIcon(item.type)" mode="aspectFit" @error="onBeianError(item.type)" />
               <text>{{ item.label }}</text>
             </view>
           </view>
@@ -67,8 +67,15 @@
 <script>
 import HudIcon from './HudIcon.vue';
 import { section } from '../utils/request.js';
-import { asset, image } from '../utils/config.js';
+import { asset, image, SITE_ORIGIN } from '../utils/config.js';
 import { themeState } from '../utils/theme.js';
+
+/** 后端 miniapp 目录未同步时，退回网站已部署的 dist 图片，避免页脚装饰空白 */
+const DIST_FALLBACKS = {
+  animals: `${SITE_ORIGIN}/dist/assets/animals-DWpMJ2hy.png`,
+  police: `${SITE_ORIGIN}/dist/assets/gongan-1_QVWmWl.png`,
+  beian: `${SITE_ORIGIN}/dist/assets/beian-B4EdljQb.png`,
+};
 
 const TAB_ROUTES = [
   'pages/index/index',
@@ -95,10 +102,15 @@ export default {
       webConfig: {},
       links: LINKS,
       year: new Date().getFullYear(),
-      animalsSrc: asset('animals.png'),
+      animalsFailed: false,
+      beianFailed: false,
+      policeFailed: false,
     };
   },
   computed: {
+    animalsSrc() {
+      return this.animalsFailed ? DIST_FALLBACKS.animals : asset('animals.png');
+    },
     isDark() {
       return themeState.isDark;
     },
@@ -144,7 +156,20 @@ export default {
       return map[name] || 'link';
     },
     beianIcon(type) {
-      return asset(type === 'police' ? 'gongan.png' : 'beian.png');
+      if (type === 'police') {
+        return this.policeFailed ? DIST_FALLBACKS.police : asset('gongan.png');
+      }
+      return this.beianFailed ? DIST_FALLBACKS.beian : asset('beian.png');
+    },
+    onAnimalsError() {
+      this.animalsFailed = true;
+    },
+    onBeianError(type) {
+      if (type === 'police') {
+        this.policeFailed = true;
+      } else {
+        this.beianFailed = true;
+      }
     },
     /** 小程序无法直接打开任意外链，复制地址并明确反馈 */
     copyLink(url) {
