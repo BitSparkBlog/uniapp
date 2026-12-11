@@ -1,7 +1,6 @@
 <template>
   <view class="hud-page hud-page--tabbar articles" :class="themeClass">
     <AppHeader />
-    <SectionTag :title="title" status="INDEX" :count="loading ? '统计中…' : `共 ${total} 篇`" />
 
     <!-- 分类筛选：HUD 硬边索引条，分类数据由 cateList 接口返回 -->
     <view class="cate-filter">
@@ -64,11 +63,10 @@
 import AppHeader from '../../components/AppHeader.vue';
 import AppTabBar from '../../components/AppTabBar.vue';
 import PostCard from '../../components/PostCard.vue';
-import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 
 export default {
-  components: { AppHeader, AppTabBar, PostCard, SectionTag },
+  components: { AppHeader, AppTabBar, PostCard },
   data() {
     return {
       loading: true,
@@ -83,7 +81,6 @@ export default {
       cateId: '',
       tagId: '',
       keyword: '',
-      title: '文章索引',
       categories: [],
       categoriesLoading: true,
       categoriesError: '',
@@ -110,11 +107,6 @@ export default {
     this.cateId = options.cateId || '';
     this.tagId = options.tagId || '';
     this.keyword = options.keyword ? decodeURIComponent(options.keyword) : '';
-    this.title = options.title
-      ? decodeURIComponent(options.title)
-      : this.keyword
-        ? `搜索：${this.keyword}`
-        : '文章索引';
     this.loadCategories();
     this.loadPage(1);
   },
@@ -134,8 +126,6 @@ export default {
       try {
         const data = await section('cateList');
         this.categories = Array.isArray(data.cateList) ? data.cateList : [];
-        const current = this.categories.find((item) => item.id === this.cateId);
-        if (current && !this.keyword && !this.tagId) this.title = current.name;
       } catch (err) {
         this.categories = [];
         this.categoriesError = err.message || '加载失败';
@@ -146,10 +136,6 @@ export default {
     selectCategory(tab) {
       if (tab.id === this.cateId) return;
       this.cateId = tab.id;
-      if (!this.keyword && !this.tagId) {
-        const current = this.categories.find((item) => item.id === tab.id);
-        this.title = current ? current.name : '文章索引';
-      }
       this.articles = [];
       this.page = 1;
       this.total = 0;
@@ -205,6 +191,8 @@ export default {
 .cate-filter {
   display: flex;
   height: 34px;
+  /* 替代原 SectionTag 的上间距，固定 px 避免宽视口放大 */
+  margin-top: 20px;
   margin-bottom: 16px;
   align-items: stretch;
   overflow: hidden;
