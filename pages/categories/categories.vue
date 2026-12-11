@@ -16,11 +16,11 @@
       >
         <view class="cate__corner cate__corner--tl" />
         <view class="cate__corner cate__corner--br" />
-        <view class="cate__icon"><HudIcon :name="cate.icon || 'directory'" :size="36" /></view>
+        <view class="cate__icon"><HudIcon :name="cate.icon || 'directory'" :size="18" unit="px" /></view>
         <view class="cate__body">
           <text class="cate__name">{{ cate.name }}</text>
           <text class="cate__desc">{{ cate.description }}</text>
-          <text class="cate__count hud-mono"><text class="cate__dot" />共 {{ cate.articleCount }} 篇</text>
+          <view class="cate__count"><view class="cate__dot" />共 {{ cate.articleCount }} 篇</view>
         </view>
       </navigator>
     </view>
@@ -52,26 +52,27 @@ export default {
 </script>
 
 <style scoped lang="scss">
+/* 固定尺寸控件用 px：网站移动版是固定 px，rpx 会随屏宽放大导致对不上；数值取网站 px 值 */
 .cates {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16rpx;
+  gap: 8px;
 }
 
 .cate {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 14rpx;
+  gap: 7px;
   min-width: 0;
-  padding: 28rpx 16rpx 20rpx;
-  border: 1rpx solid var(--hud-line);
+  padding: 14px 8px 10px;
+  border: 1px solid var(--hud-line);
   border-radius: 0;
   color: var(--hud-text);
   background-color: var(--hud-panel);
   /* Web .cate-card 网格起点 6px 6px / 14px 格子；全局 .hud-grid 默认 0 0，这里覆盖 */
-  background-position: 12rpx 12rpx;
-  background-size: 28rpx 28rpx;
+  background-position: 6px 6px;
+  background-size: 14px 14px;
   overflow: hidden;
 
   &--hover {
@@ -90,23 +91,23 @@ export default {
   &__corner {
     position: absolute;
     z-index: 1;
-    width: 14rpx;
-    height: 14rpx;
+    width: 7px;
+    height: 7px;
     opacity: 0.9;
     transition: opacity 0.2s ease;
 
     &--tl {
-      top: 6rpx;
-      left: 6rpx;
-      border-top: 3rpx solid var(--hud-red);
-      border-left: 3rpx solid var(--hud-red);
+      top: 3px;
+      left: 3px;
+      border-top: 1.5px solid var(--hud-red);
+      border-left: 1.5px solid var(--hud-red);
     }
 
     &--br {
-      right: 6rpx;
-      bottom: 6rpx;
-      border-right: 3rpx solid var(--hud-red);
-      border-bottom: 3rpx solid var(--hud-red);
+      right: 3px;
+      bottom: 3px;
+      border-right: 1.5px solid var(--hud-red);
+      border-bottom: 1.5px solid var(--hud-red);
     }
   }
 
@@ -115,11 +116,11 @@ export default {
     position: relative;
     z-index: 1;
     flex: none;
-    padding-top: 2rpx;
+    padding-top: 1px;
     color: var(--hud-sub);
   }
 
-  /* Web body gap 4px → 8rpx；justify-content flex-end 对齐网站 */
+  /* Web body gap 4px；justify-content flex-end 对齐网站 */
   &__body {
     position: relative;
     z-index: 1;
@@ -128,12 +129,12 @@ export default {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 8rpx;
+    gap: 4px;
   }
 
-  /* Web title 12px → 24rpx */
+  /* Web title 12px */
   &__name {
-    font-size: 24rpx;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0;
     line-height: 1.3;
@@ -145,7 +146,7 @@ export default {
   }
 
   &__desc {
-    font-size: 18rpx;
+    font-size: 9px;
     line-height: 1.35;
     color: var(--hud-sub);
     white-space: nowrap;
@@ -153,22 +154,23 @@ export default {
     text-overflow: ellipsis;
   }
 
-  /* Web count gap 4px → 8rpx；line-height 1 对齐网站 */
+  /* Web count gap 4px / margin-top 2px / 9px / line-height 1（不用等宽字体） */
   &__count {
     display: inline-flex;
     align-items: center;
-    gap: 8rpx;
-    margin-top: 4rpx;
-    font-size: 18rpx;
+    gap: 4px;
+    margin-top: 2px;
+    font-size: 9px;
     line-height: 1;
     color: var(--hud-sub);
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Web dot 5px → 10rpx */
+  /* Web dot 5px */
   &__dot {
     display: block;
-    width: 10rpx;
-    height: 10rpx;
+    width: 5px;
+    height: 5px;
     background: var(--hud-red);
   }
 
@@ -179,7 +181,7 @@ export default {
     display: flex;
     width: 100%;
     align-items: flex-start;
-    gap: 14rpx;
+    gap: 7px;
   }
 }
 </style>
