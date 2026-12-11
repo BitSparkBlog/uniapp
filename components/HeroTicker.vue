@@ -54,13 +54,14 @@ export default {
     align-items: center;
   }
 
+  /* Web 12px→24rpx、gap10px→20rpx、padding-inline28px→56rpx */
   &__item {
     display: inline-flex;
     align-items: center;
-    gap: 14rpx;
-    padding: 0 34rpx;
+    gap: 20rpx;
+    padding: 0 56rpx;
     font-family: var(--hud-mono-font);
-    font-size: 22rpx;
+    font-size: 24rpx;
     line-height: 68rpx;
     letter-spacing: 0.08em;
     white-space: nowrap;

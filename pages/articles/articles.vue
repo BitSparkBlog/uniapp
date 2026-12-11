@@ -5,7 +5,10 @@
 
     <view v-if="loading" class="hud-state">// 加载中…</view>
     <view v-else-if="!articles.length" class="hud-empty">当前分类暂无文章</view>
-    <PostCard v-for="item in articles" :key="item.id" :article="item" />
+    <!-- Web 文章列表 gap-3.5 = 14px → 28rpx -->
+    <view v-else class="post-list">
+      <PostCard v-for="item in articles" :key="item.id" :article="item" />
+    </view>
 
     <view class="hud-state" v-if="loadingMore">// 加载中…</view>
     <view class="hud-state hud-sub" v-else-if="articles.length && finished">// 已加载全部 {{ total }} 篇</view>
@@ -86,8 +89,14 @@ export default {
 };
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .articles {
   min-height: 100vh;
+}
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
 }
 </style>

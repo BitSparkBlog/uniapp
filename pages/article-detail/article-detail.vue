@@ -177,14 +177,16 @@ export default {
     text-align: center;
   }
 
+  /* Web 11px→22rpx、margin-bottom 1rem→32rpx、letter-spacing 0.18em */
   &__eyebrow {
     display: block;
-    margin-bottom: 20rpx;
-    font-size: 20rpx;
-    letter-spacing: 0.14em;
+    margin-bottom: 32rpx;
+    font-size: 22rpx;
+    letter-spacing: 0.18em;
     color: var(--hud-on-media-sub);
   }
 
+  /* Web 标题 1.25rem=20px→40rpx、line-height 1.45 */
   &__title {
     display: flex;
     align-items: baseline;
@@ -192,7 +194,7 @@ export default {
     gap: 10rpx;
     font-size: 40rpx;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.45;
     text-shadow: var(--hud-on-media-shadow);
   }
 
@@ -218,7 +220,8 @@ export default {
   border-top: 1rpx solid var(--hud-line);
   border-bottom: 1rpx solid var(--hud-line);
   background: var(--hud-panel);
-  font-size: 20rpx;
+  /* Web 0.75rem=12px→24rpx */
+  font-size: 24rpx;
   color: var(--hud-sub);
 
   &__cate {
@@ -231,32 +234,36 @@ export default {
   }
 }
 
+/* Web ArticleSummary：padding 1.25rem 1.5rem = 20px 24px → 40rpx 48rpx */
 .summary {
   display: flex;
   flex-direction: column;
   gap: 12rpx;
-  margin: 24rpx 24rpx 0;
-  padding: 24rpx;
+  margin: 20rpx 20rpx 0;
+  padding: 40rpx 48rpx;
 
   &__mark {
     font-size: 20rpx;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.2em;
     color: var(--hud-red);
   }
 
+  /* Web 15px→30rpx、line-height 1.75 */
   &__text {
-    font-size: 28rpx;
-    line-height: 1.7;
+    font-size: 30rpx;
+    line-height: 1.75;
     color: var(--hud-text);
   }
 }
 
 .detail {
+  /* Web .md-body：font-size 15.5px→31rpx、line-height 1.9 */
   &__body {
-    margin: 24rpx;
+    margin: 20rpx;
     padding: 24rpx;
-    font-size: 28rpx;
+    font-size: 31rpx;
+    line-height: 1.9;
     color: var(--hud-text);
     word-break: break-all;
   }
@@ -265,14 +272,14 @@ export default {
     display: flex;
     flex-wrap: wrap;
     gap: 12rpx;
-    margin: 0 24rpx;
+    margin: 0 20rpx;
   }
 
   &__neighbors {
     display: flex;
     justify-content: space-between;
     gap: 16rpx;
-    margin: 28rpx 24rpx 0;
+    margin: 28rpx 20rpx 0;
   }
 }
 </style>

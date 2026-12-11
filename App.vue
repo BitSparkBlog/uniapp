@@ -147,7 +147,8 @@ button {
 
 .hud-page {
   min-height: 100vh;
-  padding: 24rpx;
+  /* Web .container-page 移动端 padding 10px → 20rpx */
+  padding: 20rpx;
   padding-bottom: 140rpx;
   /* page 节点背景不受页面根节点 class 控制，这里显式铺一层随主题变化的底色 */
   background-color: var(--hud-bg);

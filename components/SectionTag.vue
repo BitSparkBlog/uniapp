@@ -25,33 +25,36 @@ export default {
 </script>
 
 <style scoped lang="scss">
+/* 尺寸逐项对齐网站 hud.scss .section-tag（Web 1px = 2rpx）：
+   gap12/padding10/square10/title16/status11/margin-left12/dot7/count12 */
 .sec {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
-  margin: 20rpx 0 18rpx;
+  gap: 20rpx;
+  margin: 16rpx 0 20rpx;
 }
 
 .sec__tag {
   display: inline-flex;
   align-items: center;
-  gap: 16rpx;
-  padding: 16rpx 18rpx;
+  gap: 24rpx;
+  padding: 20rpx;
   border: 1rpx solid var(--hud-line);
   background: var(--hud-panel);
 }
 
 .sec__square {
-  width: 14rpx;
-  height: 14rpx;
+  width: 20rpx;
+  height: 20rpx;
   flex: none;
   background: var(--hud-red);
 }
 
 .sec__title {
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 700;
+  letter-spacing: 0.03em;
   line-height: 1;
   color: var(--hud-white);
   white-space: nowrap;
@@ -60,20 +63,21 @@ export default {
 .sec__status {
   display: inline-flex;
   align-items: center;
-  gap: 10rpx;
-  margin-left: 8rpx;
+  gap: 14rpx;
+  margin-left: 24rpx;
   font-family: var(--hud-mono-font);
-  font-size: 18rpx;
+  font-size: 22rpx;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
+  line-height: 1;
   color: var(--hud-sub);
   white-space: nowrap;
 }
 
 /* 网站 HeroTicker/section-tag 的状态点用固定绿，属设计系统既有语义色 */
 .sec__dot {
-  width: 12rpx;
-  height: 12rpx;
+  width: 14rpx;
+  height: 14rpx;
   flex: none;
   border-radius: 50%;
   background: #2ec26b;
@@ -82,7 +86,7 @@ export default {
 .sec__count {
   flex: none;
   font-family: var(--hud-mono-font);
-  font-size: 22rpx;
+  font-size: 24rpx;
   color: var(--hud-sub);
   white-space: nowrap;
 }

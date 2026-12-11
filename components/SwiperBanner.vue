@@ -22,7 +22,6 @@
       <view class="swiper__arrow" @tap="prev">‹</view>
       <view class="swiper__arrow" @tap="next">›</view>
     </view>
-    <text class="swiper__index hud-mono">BANNER / {{ pad(active + 1) }}</text>
   </view>
 </template>
 
@@ -58,9 +57,6 @@ export default {
     this.stop();
   },
   methods: {
-    pad(n) {
-      return String(n).padStart(2, '0');
-    },
     next() {
       if (this.list.length) this.active = (this.active + 1) % this.list.length;
     },
@@ -94,6 +90,8 @@ export default {
   overflow: hidden;
   border: 1rpx solid var(--hud-line);
   background-color: var(--hud-panel);
+  /* Web Swiper 网格 16px → 32rpx（区别于分类卡的 14px → 28rpx） */
+  background-size: 32rpx 32rpx;
 
   &__track {
     display: flex;
@@ -116,21 +114,23 @@ export default {
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: rgb(0 0 0 / 30%);
+    background: rgba(0, 0, 0, 0.3);
   }
 
+  /* Web 移动端：nav right/bottom 12px→24rpx、gap 6px→12rpx */
   &__nav {
     position: absolute;
     z-index: 2;
-    right: 16rpx;
-    bottom: 16rpx;
+    right: 24rpx;
+    bottom: 24rpx;
     display: flex;
-    gap: 8rpx;
+    gap: 12rpx;
   }
 
+  /* Web 移动端箭头 30×28px → 60×56rpx */
   &__arrow {
     display: flex;
-    width: 56rpx;
+    width: 60rpx;
     height: 56rpx;
     align-items: center;
     justify-content: center;
@@ -139,15 +139,6 @@ export default {
     color: var(--hud-text);
     font-size: 36rpx;
     line-height: 1;
-  }
-
-  &__index {
-    position: absolute;
-    z-index: 2;
-    left: 16rpx;
-    bottom: 22rpx;
-    font-size: 20rpx;
-    color: var(--hud-on-media-red);
   }
 }
 </style>

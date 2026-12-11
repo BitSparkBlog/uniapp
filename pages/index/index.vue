@@ -43,7 +43,10 @@
       <view v-if="loading" class="hud-state">// 加载中…</view>
       <view v-else-if="error" class="hud-state hud-state--error">// {{ error }}</view>
       <view v-else-if="!articles.length" class="hud-empty">暂无文章</view>
-      <PostCard v-for="item in articles" v-else :key="item.id" :article="item" />
+      <!-- Web HomeView 文章列表 gap-3.5 = 14px → 28rpx -->
+      <view v-else class="post-list">
+        <PostCard v-for="item in articles" :key="item.id" :article="item" />
+      </view>
 
       <!-- ===== 收尾版块：读数 → 标签 → 留言 → 友链 → 赞助（对齐网站首页） ===== -->
       <SectionTag v-if="hasStats" title="站点读数" status="TELEMETRY" />
@@ -229,7 +232,15 @@ export default {
 }
 
 .home__content {
-  padding: 0 24rpx;
+  /* Web .container-page 移动端左右各 10px → 20rpx */
+  padding: 0 20rpx;
+}
+
+/* 文章列表卡间距：对齐网站 grid gap-3.5（14px → 28rpx） */
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
 }
 
 /* ---------------- Hero：对齐网站 Slide 移动端 300px = 600rpx ---------------- */
@@ -344,6 +355,7 @@ export default {
     padding-top: 2rpx;
   }
 
+  /* Web body gap 4px → 8rpx */
   &__body {
     position: relative;
     z-index: 1;
@@ -351,11 +363,12 @@ export default {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 6rpx;
+    gap: 8rpx;
   }
 
+  /* Web title 12px → 24rpx */
   &__name {
-    font-size: 26rpx;
+    font-size: 24rpx;
     font-weight: 700;
     line-height: 1.3;
     color: var(--hud-white);
@@ -374,18 +387,20 @@ export default {
     text-overflow: ellipsis;
   }
 
+  /* Web count gap 4px → 8rpx */
   &__count {
     display: inline-flex;
     align-items: center;
-    gap: 6rpx;
+    gap: 8rpx;
     margin-top: 4rpx;
     font-size: 18rpx;
     color: var(--hud-sub);
   }
 
+  /* Web dot 5px → 10rpx */
   &__dot {
-    width: 8rpx;
-    height: 8rpx;
+    width: 10rpx;
+    height: 10rpx;
     background: var(--hud-red);
   }
 }

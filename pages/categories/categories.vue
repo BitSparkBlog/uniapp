@@ -105,6 +105,7 @@ export default {
     padding-top: 2rpx;
   }
 
+  /* Web body gap 4px → 8rpx */
   &__body {
     position: relative;
     z-index: 1;
@@ -112,11 +113,12 @@ export default {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 6rpx;
+    gap: 8rpx;
   }
 
+  /* Web title 12px → 24rpx */
   &__name {
-    font-size: 26rpx;
+    font-size: 24rpx;
     font-weight: 700;
     line-height: 1.3;
     color: var(--hud-white);
@@ -135,18 +137,20 @@ export default {
     text-overflow: ellipsis;
   }
 
+  /* Web count gap 4px → 8rpx */
   &__count {
     display: inline-flex;
     align-items: center;
-    gap: 6rpx;
+    gap: 8rpx;
     margin-top: 4rpx;
     font-size: 18rpx;
     color: var(--hud-sub);
   }
 
+  /* Web dot 5px → 10rpx */
   &__dot {
-    width: 8rpx;
-    height: 8rpx;
+    width: 10rpx;
+    height: 10rpx;
     background: var(--hud-red);
   }
 }

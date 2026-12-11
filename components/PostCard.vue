@@ -87,16 +87,16 @@ export default {
     text-overflow: ellipsis;
   }
 
-  /* 置顶徽标：1px 红框方角，与网站一致 */
+  /* 置顶徽标：Web 9px→18rpx、margin-right8px→16rpx、padding1px 5px→2rpx 10rpx */
   &__pin {
     display: inline-block;
-    margin-right: 12rpx;
-    padding: 0 8rpx;
+    margin-right: 16rpx;
+    padding: 2rpx 10rpx;
     border: 1rpx solid var(--hud-red);
     font-family: var(--hud-mono-font);
     font-size: 18rpx;
     font-weight: 700;
-    line-height: 1.6;
+    line-height: 1.4;
     vertical-align: 2rpx;
     color: var(--hud-red);
   }
@@ -111,11 +111,12 @@ export default {
     color: var(--hud-sub);
   }
 
+  /* Web gap:10px 14px → row 20rpx / column 28rpx；stat gap 5px → 10rpx */
   &__meta {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 20rpx;
+    gap: 20rpx 28rpx;
     min-width: 0;
     margin-top: auto;
     font-size: 22rpx;
@@ -133,7 +134,7 @@ export default {
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: 6rpx;
+    gap: 10rpx;
     color: var(--hud-sub);
   }
 
