@@ -1,12 +1,13 @@
 <template>
   <view class="app-nav-wrap">
-    <!-- 对齐 frontend-vue TheHeader：固定 60px，Hero 页透明，滚动超过 100 转实底 -->
+    <!-- 对齐 frontend-vue TheHeader：总高 60px，Hero 页透明，滚动超过 100 转实底；
+         小程序内容区高度由胶囊按钮位置推算，保证工具按钮与胶囊中心重合 -->
     <view
       class="app-nav"
       :class="solid ? 'app-nav--solid' : 'app-nav--transparent'"
       :style="{ paddingTop: statusBarHeight + 'px', height: totalHeight + 'px' }"
     >
-      <view class="app-nav__inner" :style="{ paddingRight: rightInset + 'px' }">
+      <view class="app-nav__inner" :style="{ height: contentHeight + 'px', paddingRight: rightInset + 'px' }">
         <navigator class="app-nav__brand" url="/pages/index/index" open-type="switchTab">
           <image v-if="logoSrc" class="app-nav__logo" :src="logoSrc" mode="aspectFit" />
           <text v-else class="app-nav__brand-text hud-mono">[ {{ brandText }} ]</text>
@@ -181,7 +182,7 @@ export default {
     this.loadConfig();
   },
   methods: {
-    /** 状态栏高度 + 微信胶囊按钮宽度，避免工具按钮被系统胶囊压住 */
+    /** 状态栏高度 + 胶囊按钮布局：工具按钮中心对齐胶囊，右侧留出胶囊宽度 */
     initMetrics() {
       let info = {};
       try {
@@ -189,19 +190,31 @@ export default {
       } catch (err) {
         info = {};
       }
-      this.statusBarHeight = info.statusBarHeight || 20;
 
-      // 小程序需要给微信胶囊让位，避免工具按钮被盖住
+      const statusBarHeight = info.statusBarHeight || 20;
       const windowWidth = info.windowWidth || 375;
+      let rect = null;
       try {
-        if (typeof wx !== 'undefined' && wx.getMenuButtonBoundingClientRect) {
-          const rect = wx.getMenuButtonBoundingClientRect();
-          this.rightInset = Math.max(8, Math.round(windowWidth - rect.left + 8));
-        } else {
-          this.rightInset = 100;
+        if (uni && typeof uni.getMenuButtonBoundingClientRect === 'function') {
+          rect = uni.getMenuButtonBoundingClientRect();
         }
       } catch (err) {
-        this.rightInset = 100;
+        rect = null;
+      }
+
+      this.statusBarHeight = statusBarHeight;
+      // 胶囊上下留白对称：内容高度 = (胶囊 top - 状态栏) * 2 + 胶囊 height。
+      // 这样 .app-nav__inner 垂直居中后，工具按钮中心正好落在胶囊中心。
+      if (rect && rect.height > 0 && rect.top > 0) {
+        const gap = Math.max(0, Math.round(rect.top - statusBarHeight));
+        const capsuleWidth = rect.width || 87;
+        const rightGap = Math.max(0, Math.round(windowWidth - (rect.right || rect.left + capsuleWidth)));
+        this.contentHeight = gap * 2 + Math.round(rect.height);
+        this.rightInset = Math.max(8, rightGap + capsuleWidth + 8);
+      } else {
+        // 非小程序端没有胶囊，沿用网站移动端 60px 顶栏与常规右留白
+        this.contentHeight = 60;
+        this.rightInset = 16;
       }
     },
     loadConfig() {
