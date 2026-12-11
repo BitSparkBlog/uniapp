@@ -17,8 +17,8 @@
       <!-- 轮播：网站全端展示，移动端隐藏文字层仅留图 + 翻页控件 -->
       <SwiperBanner :raw="swiper" />
 
-      <!-- 分类入口：手机 2 列，网格底 + 左上/右下对角双角标 -->
-      <SectionTag title="分类导航" status="CATEGORIES" more-url="/pages/categories/categories" more-text="[ ALL → ]" />
+      <!-- 分类入口：手机 2 列，网格底 + 左上/右下对角双角标
+           网站首页 CateCards 上方无 SectionTag，这里也不放标签，间距由 .cates margin-top 承担 -->
       <view class="cates">
         <navigator
           v-for="cate in cates"
@@ -308,6 +308,8 @@ export default {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  /* 网站轮播容器 mb-5=20px 充当分类卡上间距；去掉原"分类导航"标签后由此承担 */
+  margin-top: 20px;
   /* Web .cate-cards margin-bottom 18px */
   margin-bottom: 18px;
 }
