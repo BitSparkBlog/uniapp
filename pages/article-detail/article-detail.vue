@@ -91,8 +91,8 @@ export default {
       return list.length ? list.map((c) => c.name).join(' / ') : '';
     },
     contentHtml() {
-      // 正文里的相对图片路径要补站点域名，否则小程序 rich-text 无法加载
-      return markdownToHtml((this.article && this.article.content) || '', image);
+      // 正文里的相对图片路径要补站点域名；主题变化时重算内联 --hud-* 色值
+      return markdownToHtml((this.article && this.article.content) || '', image, this.isDark);
     },
   },
   onLoad(options) {
@@ -260,14 +260,15 @@ export default {
 }
 
 .detail {
-  /* Web .md-body：font-size 15.5px→31rpx、line-height 1.9 */
+  /* Web .md-body：15.5px / 1.9，固定 px 避免宽视口 rpx 放大 */
   &__body {
-    margin: 20rpx;
-    padding: 24rpx;
-    font-size: 31rpx;
+    margin: 10px;
+    padding: 12px;
+    font-family: var(--hud-font);
+    font-size: 15.5px;
     line-height: 1.9;
     color: var(--hud-text);
-    word-break: break-all;
+    word-break: break-word;
   }
 
   &__tags {
