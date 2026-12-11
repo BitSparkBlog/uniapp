@@ -55,6 +55,8 @@ export default {
   padding: 32rpx;
   border: 1rpx solid var(--hud-line);
   background: var(--hud-panel);
+  /* 兜底：任何子项撑开都不露出卡片外 */
+  overflow: hidden;
 
   &--with-cover {
     gap: 20rpx;
@@ -71,7 +73,9 @@ export default {
 
   &__body {
     display: flex;
-    flex: 1;
+    /* 小程序 flex:1 按 auto basis 处理，长文字会撑破容器；显式 basis 0 + width 0 强制收缩 */
+    flex: 1 1 0;
+    width: 0;
     flex-direction: column;
     gap: 16rpx;
     min-width: 0;
