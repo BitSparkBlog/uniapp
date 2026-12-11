@@ -1,7 +1,11 @@
 <template>
   <view class="site-footer-wrap">
     <!-- 网站 TheFooter 的小动物：悬浮在底部，tab 页压在自定义导航上沿 -->
-    <view class="footer-animals" aria-hidden="true">
+    <view
+      class="footer-animals"
+      :class="{ 'footer-animals--docked': footerVisible, 'footer-animals--tab': !footerVisible && isTabRoute }"
+      aria-hidden="true"
+    >
       <image class="footer-animals__art" :src="animalsSrc" mode="widthFix" @error="onAnimalsError" />
     </view>
 
@@ -77,6 +81,13 @@ const DIST_FALLBACKS = {
   beian: `${SITE_ORIGIN}/dist/assets/beian-B4EdljQb.png`,
 };
 
+const TAB_ROUTES = [
+  'pages/index/index',
+  'pages/articles/articles',
+  'pages/records/records',
+  'pages/about/about',
+];
+
 /** 网站页脚快速导航映射到小程序已有页面，避免留死链 */
 const LINKS = [
   { name: '标签墙', url: '/pages/articles/articles', tab: true },
@@ -98,9 +109,15 @@ export default {
       animalsFailed: false,
       beianFailed: false,
       policeFailed: false,
+      footerVisible: false,
     };
   },
   computed: {
+    isTabRoute() {
+      const pages = getCurrentPages();
+      const route = pages.length ? pages[pages.length - 1].route : '';
+      return TAB_ROUTES.indexOf(route) >= 0;
+    },
     animalsSrc() {
       return this.animalsFailed ? DIST_FALLBACKS.animals : asset('animals.png');
     },
@@ -125,6 +142,26 @@ export default {
         this.webConfig = data.webConfig || {};
       })
       .catch(() => {});
+
+    /* 页脚未进入视口时小动物固定悬浮在底部导航上；
+       页脚出现后切到页脚顶边，复刻网站 sticky 的停靠效果。 */
+    this.$nextTick(() => {
+      try {
+        this._footerObserver = uni.createIntersectionObserver(this);
+        this._footerObserver.relativeToViewport().observe('.site-footer', (res) => {
+          const visible = (res.intersectionRatio || 0) > 0 || res.isIntersecting === true;
+          this.footerVisible = visible;
+        });
+      } catch (err) {
+        this.footerVisible = false;
+      }
+    });
+  },
+  beforeDestroy() {
+    if (this._footerObserver) {
+      this._footerObserver.disconnect();
+      this._footerObserver = null;
+    }
   },
   methods: {
     pad(n) {
@@ -174,23 +211,33 @@ export default {
 </script>
 
 <style scoped lang="scss">
-/* 页脚容器作为定位基准，让小动物贴在页脚顶边 */
+/* 页脚容器作为停靠态的定位基准 */
 .site-footer-wrap {
   position: relative;
 }
 
-/* 页脚小动物：与网站 TheFooter 一致，底边贴页脚顶边再下压 16px，
-   形成趴在 site-footer 上沿的效果；不拦截点击 */
+/* 页脚小动物：页脚未出现时固定悬浮在底部导航上；
+   页脚进入视口后切到页脚顶边，复刻网站 sticky 的停靠效果。 */
 .footer-animals {
-  position: absolute;
+  position: fixed;
   right: 0;
-  bottom: 100%;
+  bottom: calc(env(safe-area-inset-bottom) - 16px);
   left: 0;
-  z-index: 2;
+  z-index: 89;
   display: flex;
   justify-content: center;
   pointer-events: none;
-  transform: translateY(16px);
+
+  &--tab {
+    bottom: calc(var(--hud-tabbar-height) + env(safe-area-inset-bottom) - 16px);
+  }
+
+  &--docked {
+    position: absolute;
+    bottom: 100%;
+    z-index: 2;
+    transform: translateY(16px);
+  }
 
   /* 淡出到页面背景，避免悬浮态出现底色断层 */
   &::after {
