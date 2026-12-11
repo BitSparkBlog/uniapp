@@ -1,9 +1,9 @@
 <template>
   <view class="site-footer-wrap">
-    <!-- 网站 TheFooter 的小动物：悬浮在底部，tab 页压在自定义导航上沿 -->
+    <!-- 网站 TheFooter 的小动物：页脚未出现时趴在底部固定栏上沿，出现后停靠页脚顶边 -->
     <view
       class="footer-animals"
-      :class="{ 'footer-animals--docked': footerVisible, 'footer-animals--tab': !footerVisible && isTabRoute }"
+      :class="{ 'footer-animals--docked': footerVisible, 'footer-animals--raised': !footerVisible && hasBottomBar }"
       aria-hidden="true"
     >
       <image class="footer-animals__art" :src="animalsSrc" mode="widthFix" @error="onAnimalsError" />
@@ -81,11 +81,13 @@ const DIST_FALLBACKS = {
   beian: `${SITE_ORIGIN}/dist/assets/beian-B4EdljQb.png`,
 };
 
-const TAB_ROUTES = [
+/** 带固定底栏的页面：AppTabBar 四页 + 详情页操作栏，小动物悬浮时需抬高躲避底栏 */
+const BAR_ROUTES = [
   'pages/index/index',
   'pages/articles/articles',
   'pages/records/records',
   'pages/about/about',
+  'pages/article-detail/article-detail',
 ];
 
 /** 网站页脚快速导航映射到小程序已有页面，避免留死链 */
@@ -113,10 +115,10 @@ export default {
     };
   },
   computed: {
-    isTabRoute() {
+    hasBottomBar() {
       const pages = getCurrentPages();
       const route = pages.length ? pages[pages.length - 1].route : '';
-      return TAB_ROUTES.indexOf(route) >= 0;
+      return BAR_ROUTES.indexOf(route) >= 0;
     },
     animalsSrc() {
       return this.animalsFailed ? DIST_FALLBACKS.animals : asset('animals.png');
@@ -216,7 +218,7 @@ export default {
   position: relative;
 }
 
-/* 页脚小动物：页脚未出现时固定悬浮在底部导航上；
+/* 页脚小动物：页脚未出现时固定悬浮在底部固定栏（tabBar / 详情页操作栏）上沿；
    页脚进入视口后切到页脚顶边，复刻网站 sticky 的停靠效果。 */
 .footer-animals {
   position: fixed;
@@ -228,7 +230,7 @@ export default {
   justify-content: center;
   pointer-events: none;
 
-  &--tab {
+  &--raised {
     bottom: calc(var(--hud-tabbar-height) + env(safe-area-inset-bottom) - 16px);
   }
 
