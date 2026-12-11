@@ -41,18 +41,21 @@
         <text class="hud-mono">→</text>
       </navigator>
     </view>
+
+    <AppTabBar active="about" />
   </view>
 </template>
 
 <script>
 import AppHeader from '../../components/AppHeader.vue';
+import AppTabBar from '../../components/AppTabBar.vue';
 import HudIcon from '../../components/HudIcon.vue';
 import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 import { asset, image, SITE_ORIGIN } from '../../utils/config.js';
 
 export default {
-  components: { AppHeader, HudIcon, SectionTag },
+  components: { AppHeader, AppTabBar, HudIcon, SectionTag },
   data() {
     return { site: {}, profile: {} };
   },

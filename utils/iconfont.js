@@ -30,6 +30,10 @@ const GLYPHS = {
   'arrow-left-s': '\uea64', // ri-arrow-left-s-line（轮播上一张 / 网站 angle-left）
   'arrow-right-s': '\uea6e', // ri-arrow-right-s-line（轮播下一张 / 网站 angle-right）
   close: '\ueb99', // ri-close-line（抽屉关闭 / 网站 xmark）
+  'home-5': '\uee1f', // ri-home-5-line（底部导航 · 首页）
+  'file-list-3': '\uecef', // ri-file-list-3-line（底部导航 · 文章）
+  'chat-3': '\ueb51', // ri-chat-3-line（底部导航 · 闪念）
+  information: '\uee59', // ri-information-line（底部导航 · 关于）
 };
 
 /** 兼容后端分类里存的 Remix 类名，以及旧 SVG 文件名 */
@@ -58,6 +62,14 @@ const ALIASES = {
   search: 'search',
   moon: 'moon',
   sun: 'sun',
+  'ri-home-5-line': 'home-5',
+  'ri-file-list-3-line': 'file-list-3',
+  'ri-chat-3-line': 'chat-3',
+  'ri-information-line': 'information',
+  home: 'home-5',
+  article: 'file-list-3',
+  record: 'chat-3',
+  about: 'information',
 };
 
 let started = false;

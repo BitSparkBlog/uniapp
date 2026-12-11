@@ -37,18 +37,21 @@
         <text class="record__hint">// ENTRY_{{ pad(index + 1) }}</text>
       </view>
     </view>
+
+    <AppTabBar active="records" />
   </view>
 </template>
 
 <script>
 import AppHeader from '../../components/AppHeader.vue';
+import AppTabBar from '../../components/AppTabBar.vue';
 import HudIcon from '../../components/HudIcon.vue';
 import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 import { image, asset } from '../../utils/config.js';
 
 export default {
-  components: { AppHeader, HudIcon, SectionTag },
+  components: { AppHeader, AppTabBar, HudIcon, SectionTag },
   data() {
     return { loading: true, records: [], siteName: 'Sam', profile: {} };
   },

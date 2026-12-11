@@ -107,11 +107,14 @@
         <text class="cta__arrow">↗</text>
       </navigator>
     </view>
+
+    <AppTabBar active="index" />
   </view>
 </template>
 
 <script>
 import AppHeader from '../../components/AppHeader.vue';
+import AppTabBar from '../../components/AppTabBar.vue';
 import HudIcon from '../../components/HudIcon.vue';
 import PostCard from '../../components/PostCard.vue';
 import SectionTag from '../../components/SectionTag.vue';
@@ -122,7 +125,7 @@ import { asset, image } from '../../utils/config.js';
 import { themeState } from '../../utils/theme.js';
 
 export default {
-  components: { AppHeader, HudIcon, PostCard, SectionTag, HeroTicker, SwiperBanner },
+  components: { AppHeader, AppTabBar, HudIcon, PostCard, SectionTag, HeroTicker, SwiperBanner },
   data() {
     return {
       loading: true,

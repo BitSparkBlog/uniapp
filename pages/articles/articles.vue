@@ -13,17 +13,20 @@
     <view class="hud-state" v-if="loadingMore">// 加载中…</view>
     <view class="hud-state hud-sub" v-else-if="articles.length && finished">// 已加载全部 {{ total }} 篇</view>
     <view class="hud-state hud-state--error" v-else-if="error">// {{ error }}</view>
+
+    <AppTabBar active="articles" />
   </view>
 </template>
 
 <script>
 import AppHeader from '../../components/AppHeader.vue';
+import AppTabBar from '../../components/AppTabBar.vue';
 import PostCard from '../../components/PostCard.vue';
 import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 
 export default {
-  components: { AppHeader, PostCard, SectionTag },
+  components: { AppHeader, AppTabBar, PostCard, SectionTag },
   data() {
     return {
       loading: true,

@@ -18,11 +18,24 @@ import {
 import themeState from './utils/theme.js'
 export function createApp() {
 	const app = createSSRApp(App)
-	// 所有页面根节点统一用 themeClass 切换 HUD 深色 token
+	// 自定义底部导航：tab 页显示时隐藏原生 tabBar，保留 pages.json 配置仅供 switchTab 路由
+	const TAB_ROUTES = [
+		'pages/index/index',
+		'pages/articles/articles',
+		'pages/records/records',
+		'pages/about/about'
+	]
 	app.mixin({
 		computed: {
 			themeClass() {
 				return themeState.isDark ? 'theme-dark' : ''
+			}
+		},
+		onShow() {
+			const pages = getCurrentPages()
+			const route = pages.length ? pages[pages.length - 1].route : ''
+			if (TAB_ROUTES.indexOf(route) >= 0) {
+				uni.hideTabBar({ animation: false })
 			}
 		}
 	})
