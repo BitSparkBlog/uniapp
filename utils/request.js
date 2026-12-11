@@ -35,6 +35,19 @@ export function request(path, options = {}) {
   });
 }
 
+/** 读取单篇文章的点赞状态与计数（服务端按 visitorId 去重） */
+export function articleLikeState(id, visitorId) {
+  return request(`/article/${encodeURIComponent(id)}/like`, { params: { visitorId } });
+}
+
+/** 点赞 / 取消点赞，服务端按 visitorId 幂等 */
+export function toggleArticleLike(id, visitorId, action) {
+  return request(`/article/${encodeURIComponent(id)}/like`, {
+    method: 'POST',
+    data: { visitorId, action },
+  });
+}
+
 /** 读取单个前台数据版块 */
 export function section(name, params) {
   return request(`/site/${name}`, { params });

@@ -41,6 +41,36 @@
         <text v-for="tag in article.tagList" :key="tag.id" class="hud-tag"># {{ tag.name }}</text>
       </view>
 
+      <!-- 评论区锚点：底部操作栏「评论」滚动到这里；列表数据走 commentList 真实接口 -->
+      <view id="article-comment" class="comment-zone">
+        <view class="comment-zone__head">
+          <view class="comment-zone__square" />
+          <text class="comment-zone__title">评论</text>
+          <text class="comment-zone__en hud-mono">// COMMENTS</text>
+          <text class="comment-zone__count hud-mono">{{ comments.length }} 条</text>
+        </view>
+        <view v-if="comments.length" class="comment-list">
+          <view v-for="(item, index) in comments" :key="item.id" class="comment-item">
+            <view class="comment-item__avatar-wrap">
+              <image v-if="item.avatar" class="comment-item__avatar" :src="image(item.avatar)" mode="aspectFill" />
+              <view v-else class="comment-item__avatar comment-item__avatar--text">
+                {{ (item.nickname || '?').slice(0, 1).toUpperCase() }}
+              </view>
+            </view>
+            <view class="comment-item__body">
+              <view class="comment-item__meta">
+                <text class="comment-item__no hud-mono">{{ pad(index + 1) }}</text>
+                <text class="comment-item__name">{{ item.nickname }}</text>
+                <text class="comment-item__time hud-mono">{{ item.createTime }}</text>
+              </view>
+              <text class="comment-item__content">{{ item.content }}</text>
+            </view>
+          </view>
+        </view>
+        <view v-else class="hud-empty">// 暂无评论</view>
+        <view class="comment-zone__note hud-mono">// 发表评论请前往网站端，需访客身份与验证码</view>
+      </view>
+
       <!-- 相邻文章：对齐网站 ArticleUpAndDown（内联方角按钮） -->
       <view class="detail__neighbors" v-if="prev || next">
         <navigator v-if="prev" class="hud-btn" :url="`/pages/article-detail/article-detail?id=${prev.id}`">[ ← 上一篇 ]</navigator>
@@ -49,18 +79,32 @@
     </block>
 
     <SiteFooter />
+    <ArticleActionBar
+      :liked="liked"
+      :like-count="likeCount"
+      :comment-count="article ? article.commentCount || 0 : 0"
+      :favorited="favorited"
+      :like-disabled="likePending"
+      @like="onLike"
+      @comment="scrollToComment"
+      @favorite="onFavorite"
+    />
   </view>
 </template>
 
 <script>
 import AppHeader from '../../components/AppHeader.vue';
-import { section } from '../../utils/request.js';
+import ArticleActionBar from '../../components/ArticleActionBar.vue';
+import { section, articleLikeState, toggleArticleLike } from '../../utils/request.js';
 import { image, asset } from '../../utils/config.js';
 import { markdownToHtml } from '../../utils/markdown.js';
 import { themeState } from '../../utils/theme.js';
+import { getVisitorId } from '../../utils/visitor.js';
+
+const FAVORITE_KEY = 'bitspark:favorites';
 
 export default {
-  components: { AppHeader },
+  components: { AppHeader, ArticleActionBar },
   data() {
     return {
       loading: true,
@@ -69,6 +113,11 @@ export default {
       webConfig: {},
       prev: null,
       next: null,
+      comments: [],
+      liked: false,
+      likeCount: 0,
+      likePending: false,
+      favorited: false,
     };
   },
   computed: {
@@ -97,10 +146,21 @@ export default {
   },
   onLoad(options) {
     this.id = options.id || '';
+    this.syncFavorite();
     this.load();
   },
   onPageScroll(e) {
+    this._scrollTop = e.scrollTop;
     if (this.$refs.header) this.$refs.header.handleScroll(e.scrollTop);
+  },
+  /** 底部操作栏「分享」按钮 open-type=share 触发的微信转发内容 */
+  onShareAppMessage() {
+    const title = (this.article && this.article.title) || 'BITSPARK';
+    return {
+      title,
+      path: `/pages/article-detail/article-detail?id=${this.id}`,
+      imageUrl: this.cover || undefined,
+    };
   },
   methods: {
     pad(value) {
@@ -110,21 +170,92 @@ export default {
     async load() {
       this.loading = true;
       try {
-        const [data, webConfigData] = await Promise.all([
+        const [data, webConfigData, commentData] = await Promise.all([
           section('articleDetail', { id: this.id }),
           section('webConfig').catch(() => ({})),
+          section('commentList').catch(() => ({})),
         ]);
         this.article = data.articleDetail || null;
         this.webConfig = webConfigData.webConfig || {};
         this.prev = data.articlePrev || null;
         this.next = data.articleNext || null;
+        this.likeCount = this.article ? this.article.likeCount || 0 : 0;
+        // 评论列表按文章 id 过滤，与网站 ArticleComment 同源规则
+        const all = Array.isArray(commentData.commentList) ? commentData.commentList : [];
+        this.comments = all.filter((item) => String(item.articleId || '') === this.id);
         if (this.article) {
           uni.setNavigationBarTitle({ title: this.article.title });
+          this.loadLikeState();
         }
       } catch (err) {
         uni.showToast({ title: err.message || '加载失败', icon: 'none' });
       } finally {
         this.loading = false;
+      }
+    },
+    /** 读取当前访客对本文的点赞状态；失败不影响正文阅读 */
+    async loadLikeState() {
+      try {
+        const state = await articleLikeState(this.id, getVisitorId());
+        this.liked = !!state.liked;
+        this.likeCount = state.likeCount || 0;
+      } catch (err) {
+        // 阅读优先：状态查询失败时保留详情接口返回的计数
+      }
+    },
+    /** 点赞 / 取消点赞，服务端按 visitorId 幂等 */
+    async onLike() {
+      if (this.likePending || !this.article) return;
+      this.likePending = true;
+      const action = this.liked ? 'unlike' : 'like';
+      try {
+        const state = await toggleArticleLike(this.id, getVisitorId(), action);
+        this.liked = !!state.liked;
+        this.likeCount = state.likeCount || 0;
+      } catch (err) {
+        uni.showToast({ title: err.message || '操作失败', icon: 'none' });
+      } finally {
+        this.likePending = false;
+      }
+    },
+    /** 评论：滚动到正文下方的评论区锚点 */
+    scrollToComment() {
+      if (!this.article) return;
+      uni.createSelectorQuery()
+        .in(this)
+        .select('#article-comment')
+        .boundingClientRect((rect) => {
+          if (!rect) return;
+          uni.pageScrollTo({ scrollTop: rect.top + (this._scrollTop || 0) - 60, duration: 200 });
+        })
+        .exec();
+    },
+    /** 收藏：后端暂无收藏接口，状态本地持久化，不伪造服务端计数 */
+    syncFavorite() {
+      try {
+        const raw = uni.getStorageSync(FAVORITE_KEY) || [];
+        const list = Array.isArray(raw) ? raw : [];
+        this.favorited = list.indexOf(this.id) >= 0;
+      } catch (err) {
+        this.favorited = false;
+      }
+    },
+    onFavorite() {
+      if (!this.article) return;
+      try {
+        const raw = uni.getStorageSync(FAVORITE_KEY) || [];
+        let list = Array.isArray(raw) ? raw : [];
+        if (this.favorited) {
+          list = list.filter((id) => id !== this.id);
+          this.favorited = false;
+        } else {
+          if (list.indexOf(this.id) < 0) list.push(this.id);
+          this.favorited = true;
+        }
+        uni.setStorageSync(FAVORITE_KEY, list);
+        uni.showToast({ title: this.favorited ? '已收藏' : '已取消收藏', icon: 'none' });
+      } catch (err) {
+        uni.showToast({ title: '收藏失败', icon: 'none' });
       }
     },
   },
@@ -134,7 +265,129 @@ export default {
 <style scoped lang="scss">
 .detail {
   padding: 0;
-  padding-bottom: 140rpx;
+  /* 详情页底部操作栏高度 + 安全区，避免最后一节内容被压住 */
+  padding-bottom: calc(var(--hud-tabbar-height) + env(safe-area-inset-bottom) + 28rpx);
+}
+
+/* 评论区：HUD 终端列表，接 commentList 真实数据 */
+.comment-zone {
+  margin: 32rpx 20rpx 0;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 10rpx;
+    padding-bottom: 12rpx;
+    border-bottom: 1rpx solid var(--hud-line);
+  }
+
+  &__square {
+    width: 10rpx;
+    height: 10rpx;
+    flex: none;
+    background: var(--hud-red);
+  }
+
+  &__title {
+    font-size: 28rpx;
+    font-weight: 700;
+    color: var(--hud-white);
+  }
+
+  &__en {
+    font-size: 18rpx;
+    letter-spacing: 0.14em;
+    color: var(--hud-sub);
+  }
+
+  &__count {
+    margin-left: auto;
+    font-size: 20rpx;
+    color: var(--hud-sub);
+  }
+
+  &__note {
+    margin-top: 16rpx;
+    font-size: 18rpx;
+    line-height: 1.6;
+    color: var(--hud-sub);
+  }
+}
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.comment-item {
+  display: flex;
+  gap: 14rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--hud-line-2);
+
+  &__avatar-wrap {
+    width: 60rpx;
+    height: 60rpx;
+    flex: none;
+    overflow: hidden;
+    border: 1rpx solid var(--hud-red);
+    background: var(--hud-panel-2);
+  }
+
+  &__avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    &--text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--hud-red);
+      color: #fff;
+      font-size: 24rpx;
+      font-weight: 700;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 10rpx;
+    min-height: 30rpx;
+  }
+
+  &__no {
+    font-size: 18rpx;
+    font-weight: 700;
+    color: var(--hud-red);
+  }
+
+  &__name {
+    font-size: 24rpx;
+    font-weight: 700;
+    color: var(--hud-white);
+  }
+
+  &__time {
+    margin-left: auto;
+    font-size: 18rpx;
+    color: var(--hud-sub);
+  }
+
+  &__content {
+    display: block;
+    margin-top: 8rpx;
+    font-size: 24rpx;
+    line-height: 1.7;
+    color: var(--hud-text);
+    word-break: break-word;
+  }
 }
 
 .hero {

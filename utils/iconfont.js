@@ -34,6 +34,12 @@ const GLYPHS = {
   'file-list-3': '\uecef', // ri-file-list-3-line（底部导航 · 文章）
   'chat-3': '\ueb51', // ri-chat-3-line（底部导航 · 闪念）
   information: '\uee59', // ri-information-line（底部导航 · 关于）
+  // 文章底部操作栏：码点从 Remix Icon 4.6.0 配套 CSS 查证
+  'heart-3-line': '\uee0b', // ri-heart-3-line
+  'heart-3-fill': '\uee08', // ri-heart-3-fill（已点赞）
+  'share-line': '\uf0fe', // ri-share-line
+  'star-line': '\uf18b', // ri-star-line
+  'star-fill': '\uf186', // ri-star-fill（已收藏）
   // 页脚社交：码点均从 Remix Icon 4.6.0 配套 CSS 查证
   github: '\uedca', // ri-github-fill
   qq: '\uf03a', // ri-qq-fill
@@ -75,6 +81,11 @@ const ALIASES = {
   'ri-file-list-3-line': 'file-list-3',
   'ri-chat-3-line': 'chat-3',
   'ri-information-line': 'information',
+  'ri-heart-3-line': 'heart-3-line',
+  'ri-heart-3-fill': 'heart-3-fill',
+  'ri-share-line': 'share-line',
+  'ri-star-line': 'star-line',
+  'ri-star-fill': 'star-fill',
   home: 'home-5',
   article: 'file-list-3',
   record: 'chat-3',
