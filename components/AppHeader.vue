@@ -34,7 +34,6 @@
     <view v-if="menuOpen" class="nav-mask" @tap="closeMenu" />
     <view v-if="menuOpen" class="nav-drawer hud-frame" :style="{ paddingTop: totalHeight + 'px' }">
       <view class="nav-drawer__head">
-        <view class="nav-drawer__head-banner" />
         <view class="nav-drawer__identity">
           <image v-if="avatarSrc" class="nav-drawer__avatar" :src="avatarSrc" mode="aspectFill" />
           <view v-else class="nav-drawer__avatar nav-drawer__avatar--text">{{ initial }}</view>
@@ -409,19 +408,6 @@ export default {
     position: relative;
     padding: 16rpx 16rpx 24rpx;
     border-bottom: 1rpx solid var(--hud-line);
-  }
-
-  &__head-banner {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 10rpx;
-    background: repeating-linear-gradient(
-      to right,
-      var(--hud-red) 0 24rpx,
-      transparent 24rpx 36rpx
-    );
   }
 
   &__identity {
