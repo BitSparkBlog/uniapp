@@ -1,5 +1,5 @@
 <template>
-  <view class="app-nav-wrap" :class="{ 'app-nav-wrap--h5': isH5 }">
+  <view class="app-nav-wrap">
     <!-- 对齐 frontend-vue TheHeader：固定 60px，Hero 页透明，滚动超过 100 转实底 -->
     <view
       class="app-nav"
@@ -114,8 +114,6 @@ export default {
   },
   data() {
     return {
-      // H5 用 px 固定顶栏尺寸；小程序继续用 rpx
-      isH5: typeof window !== 'undefined' && typeof document !== 'undefined',
       statusBarHeight: 20,
       contentHeight: 60,
       rightInset: 16,
@@ -192,12 +190,6 @@ export default {
         info = {};
       }
       this.statusBarHeight = info.statusBarHeight || 20;
-
-      if (this.isH5) {
-        // H5 没有微信胶囊，保留网站顶栏的 16px 右侧留白即可
-        this.rightInset = 16;
-        return;
-      }
 
       // 小程序需要给微信胶囊让位，避免工具按钮被盖住
       const windowWidth = info.windowWidth || 375;
@@ -363,34 +355,6 @@ export default {
 
   &__spacer {
     width: 100%;
-  }
-}
-
-/* H5 的 rpx 会按 uni-app 根字号换算，在移动预览里被放大；
-   顶栏属于固定尺寸控件，H5 直接用网站同款 px，避免按钮溢出/大小不一致。 */
-.app-nav-wrap--h5 {
-  .app-nav__inner {
-    gap: 16px;
-    padding-left: 16px;
-  }
-
-  .app-nav__logo {
-    width: 120px;
-    height: 28px;
-  }
-
-  .app-nav__tools {
-    gap: 8px;
-  }
-
-  .app-nav__tool {
-    width: 32px;
-    height: 32px;
-    border-width: 1px;
-
-    .hud-icon {
-      font-size: 14px !important;
-    }
   }
 }
 

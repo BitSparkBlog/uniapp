@@ -6,7 +6,6 @@
   <view
     v-if="list.length"
     class="swiper hud-grid"
-    :class="{ 'swiper--h5': isH5 }"
     @touchstart="onTouchStart"
     @touchend="onTouchEnd"
   >
@@ -38,8 +37,6 @@ export default {
   },
   data() {
     return {
-      // H5 的 rpx 按根字号换算会偏大，固定间距用网站同款 px
-      isH5: typeof window !== 'undefined' && typeof document !== 'undefined',
       active: 0,
       timer: null,
       touchX: 0,
@@ -151,10 +148,5 @@ export default {
     font-size: 36rpx;
     line-height: 1;
   }
-}
-
-/* H5 按网站实际 px 渲染，避免 uni-app 根字号换算把 20rpx 放大 */
-.swiper--h5 {
-  margin-top: 10px;
 }
 </style>

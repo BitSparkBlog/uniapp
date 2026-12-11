@@ -1,6 +1,6 @@
 <template>
   <!-- 网站 .section-tag：带 1px 硬边的状态标签，红方块 + 标题 + 状态词；篇数在标签外右侧 -->
-  <view class="sec" :class="{ 'sec--h5': isH5 }">
+  <view class="sec">
     <view class="sec__tag">
       <view class="sec__square" />
       <text class="sec__title">{{ title }}</text>
@@ -20,10 +20,6 @@ export default {
     count: { type: String, default: '' },
     moreUrl: { type: String, default: '' },
     moreText: { type: String, default: '' },
-  },
-  data() {
-    // H5 的 rpx 按 uni-app 根字号换算会被放大，固定尺寸用网站同款 px
-    return { isH5: typeof window !== 'undefined' && typeof document !== 'undefined' };
   },
 };
 </script>
@@ -93,38 +89,5 @@ export default {
   font-size: 24rpx;
   color: var(--hud-sub);
   white-space: nowrap;
-}
-
-/* H5 下 rpx 按根字号放大，直接用网站 hud.scss 同款 px，避免 sec__tag 偏大 */
-.sec--h5 {
-  .sec__tag {
-    gap: 12px;
-    padding: 10px;
-    border-width: 1px;
-  }
-
-  .sec__square {
-    width: 10px;
-    height: 10px;
-  }
-
-  .sec__title {
-    font-size: 16px;
-  }
-
-  .sec__status {
-    gap: 7px;
-    margin-left: 12px;
-    font-size: 11px;
-  }
-
-  .sec__dot {
-    width: 7px;
-    height: 7px;
-  }
-
-  .sec__count {
-    font-size: 12px;
-  }
 }
 </style>
