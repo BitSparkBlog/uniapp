@@ -59,7 +59,7 @@ export default {
   overflow: hidden;
 
   &--with-cover {
-    gap: 20rpx;
+    gap: 10px;
   }
 
   &--hover {
@@ -153,6 +153,14 @@ export default {
     height: 136rpx;
     border: 1rpx solid var(--hud-line-2);
     background: var(--hud-panel-2);
+  }
+
+  /* uni-app 的 navigator 在 H5 下多包一层 <a class="navigator-wrap">（实测宽 0），
+     使 .post-card 的 flex 只作用在唯一子节点上，body 的 width:0 把内容压成零宽 → 空卡。
+     让包裹层成为真正的 flex 容器并撑满宽度；小程序端无此包裹层，.post-card 自身 flex 生效。 */
+  :deep(.navigator-wrap) {
+    display: flex;
+    width: 100%;
   }
 }
 </style>
