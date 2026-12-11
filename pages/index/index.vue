@@ -579,9 +579,20 @@ export default {
 
   .friend {
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: 16rpx;
     padding: 24rpx;
+
+    /* 与分类卡同理：H5 下 navigator 会多包一层 navigator-wrap，
+       不把它设成 flex 容器时文字会撑破卡片；小程序端无此层，无副作用。 */
+    :deep(.navigator-wrap) {
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      align-items: center;
+      gap: 16rpx;
+    }
 
     &__idx {
       position: relative;
@@ -594,29 +605,39 @@ export default {
     &__body {
       position: relative;
       z-index: 1;
-      flex: 1;
+      flex: 1 1 0;
       min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       gap: 4rpx;
+    }
+
+    /* <text> 在小程序里是行内元素，必须转块级并限定宽度，
+       overflow/ellipsis 才会真正裁掉超长描述。 */
+    &__name,
+    &__desc,
+    &__host {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     &__name {
       font-size: 26rpx;
       font-weight: 700;
       color: var(--hud-white);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     &__desc,
     &__host {
       font-size: 20rpx;
       color: var(--hud-sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     &__host {
