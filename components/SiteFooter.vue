@@ -371,6 +371,7 @@ export default {
   flex-wrap: wrap;
   gap: 16rpx;
   margin-top: 24rpx;
+  justify-content: space-evenly;
 }
 
 .social-link {
