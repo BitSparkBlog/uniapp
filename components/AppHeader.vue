@@ -14,13 +14,13 @@
 
         <view class="app-nav__tools">
           <view class="app-nav__tool" hover-class="app-nav__tool--active" @tap="openSearch">
-            <HudIcon :name="iconName('search')" :size="28" />
+            <HudIcon :name="iconName('search')" :size="14" unit="px" />
           </view>
           <view class="app-nav__tool" hover-class="app-nav__tool--active" @tap="toggleTheme">
-            <HudIcon :name="iconName('moon')" :size="28" />
+            <HudIcon :name="iconName('moon')" :size="14" unit="px" />
           </view>
           <view class="app-nav__tool" hover-class="app-nav__tool--active" @tap="openMenu">
-            <HudIcon :name="iconName('bars')" :size="28" />
+            <HudIcon :name="iconName('bars')" :size="14" unit="px" />
           </view>
         </view>
       </view>
@@ -328,18 +328,21 @@ export default {
     display: flex;
     flex: none;
     align-items: center;
-    gap: 16rpx;
+    /* Web .tool-btn 容器 gap 8px（同网站 tool-btn 间距） */
+    gap: 8px;
     margin-left: auto;
   }
 
+  /* 固定尺寸控件按网站 .tool-btn 的 px 值锁定：375 设备下视觉不变，宽屏不被 rpx 放大 */
   &__tool {
     display: flex;
-    width: 64rpx;
-    height: 64rpx;
+    width: 32px;
+    height: 32px;
     flex: none;
     align-items: center;
     justify-content: center;
-    border: 1rpx solid var(--hud-line);
+    border: 1px solid var(--hud-line);
+    border-radius: 0;
     background: transparent;
     color: var(--hud-white);
 
