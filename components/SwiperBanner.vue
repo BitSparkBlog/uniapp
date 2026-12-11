@@ -6,6 +6,7 @@
   <view
     v-if="list.length"
     class="swiper hud-grid"
+    :class="{ 'swiper--h5': isH5 }"
     @touchstart="onTouchStart"
     @touchend="onTouchEnd"
   >
@@ -34,7 +35,13 @@ export default {
     raw: { type: Array, default: () => [] },
   },
   data() {
-    return { active: 0, timer: null, touchX: 0 };
+    return {
+      // H5 的 rpx 按根字号换算会偏大，固定间距用网站同款 px
+      isH5: typeof window !== 'undefined' && typeof document !== 'undefined',
+      active: 0,
+      timer: null,
+      touchX: 0,
+    };
   },
   computed: {
     list() {
@@ -86,6 +93,8 @@ export default {
 <style scoped lang="scss">
 .swiper {
   position: relative;
+  /* Web 移动端 .container-page 上内边距 10px → 20rpx；避免轮播贴住 HeroTicker */
+  margin-top: 20rpx;
   height: 320rpx;
   overflow: hidden;
   border: 1rpx solid var(--hud-line);
@@ -140,5 +149,10 @@ export default {
     font-size: 36rpx;
     line-height: 1;
   }
+}
+
+/* H5 按网站实际 px 渲染，避免 uni-app 根字号换算把 20rpx 放大 */
+.swiper--h5 {
+  margin-top: 10px;
 }
 </style>
