@@ -227,14 +227,10 @@ export default {
   /* 压在正文之上、固定顶栏（z-index 1000）之下 */
   z-index: 99;
   display: flex;
-  height: 34px;
-  /* 替代原 SectionTag 的上间距，固定 px 避免宽视口放大 */
-  margin-top: 20px;
+  height: 40px;
   margin-right: -20rpx;
   margin-bottom: 16px;
   margin-left: -20rpx;
-  padding-right: 20rpx;
-  padding-left: 20rpx;
   align-items: stretch;
   overflow: hidden;
   border: 1px solid var(--hud-line);
