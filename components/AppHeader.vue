@@ -8,7 +8,15 @@
       :style="{ paddingTop: statusBarHeight + 'px', height: totalHeight + 'px' }"
     >
       <view class="app-nav__inner" :style="{ height: contentHeight + 'px', paddingRight: rightInset + 'px' }">
-        <navigator class="app-nav__brand" url="/pages/index/index" open-type="switchTab">
+        <view
+          v-if="back"
+          class="app-nav__tool app-nav__back"
+          hover-class="app-nav__tool--active"
+          @tap="goBack"
+        >
+          <HudIcon name="arrow-left-s" :size="18" unit="px" />
+        </view>
+        <navigator v-else class="app-nav__brand" url="/pages/index/index" open-type="switchTab">
           <image v-if="logoSrc" class="app-nav__logo" :src="logoSrc" mode="aspectFit" />
           <text v-else class="app-nav__brand-text hud-mono">[ {{ brandText }} ]</text>
         </navigator>
@@ -111,6 +119,8 @@ export default {
   props: {
     /** Hero 页：导航栏浮在背景图之上，不占位；滚动超过 100px 转实底 */
     overlay: { type: Boolean, default: false },
+    /** 详情页：左侧 Logo 换成返回箭头 */
+    back: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -238,6 +248,15 @@ export default {
       // 字体图标颜色由 CSS color 控制；这里只决定月亮/太阳的字形
       return base === 'moon' && this.isDark ? 'sun' : base;
     },
+    goBack() {
+      const pages = getCurrentPages();
+      if (pages.length > 1) {
+        uni.navigateBack({ delta: 1 });
+        return;
+      }
+      // 直接打开详情页时没有返回栈，回文章索引页
+      uni.switchTab({ url: '/pages/articles/articles' });
+    },
     openMenu() {
       this.menuOpen = true;
     },
@@ -317,6 +336,11 @@ export default {
     display: flex;
     min-width: 0;
     align-items: center;
+  }
+
+  /* 详情页返回：与右侧工具按钮同规格，透明态沿用白色描边 */
+  &__back {
+    margin-right: 4px;
   }
 
   &__logo {

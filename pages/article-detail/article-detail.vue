@@ -1,6 +1,6 @@
 <template>
   <view class="hud-page detail" :class="themeClass">
-    <AppHeader ref="header" overlay />
+    <AppHeader ref="header" overlay back />
     <view v-if="loading" class="hud-state">// 加载中…</view>
     <view v-else-if="!article" class="hud-empty">文章不存在或已删除</view>
     <block v-else>
