@@ -1,7 +1,10 @@
 <script>
+import { initTheme } from './utils/theme.js';
+
 export default {
   onLaunch() {
-    // 小程序端只读取公开数据，不做登录态
+    // 小程序端只读取公开数据，不做登录态；主题同网站一样取服务端默认值
+    initTheme();
   },
   onShow() {},
   onHide() {},
@@ -38,6 +41,8 @@ page {
   --hud-line-2: #ececf0;
   --hud-grid: #f0f1f5;
   --hud-dot: #d8d8d8;
+  /* 顶栏实底色：与网站 .header--solid 的 panel 80% 语义对齐 */
+  --hud-nav-solid: rgba(255, 255, 255, 0.92);
   --hud-mono-font: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
   --hud-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 
@@ -50,6 +55,28 @@ page {
   font-size: 28rpx;
   line-height: 1.6;
   letter-spacing: 0.02em;
+}
+
+/* 深色模式：与 frontend-vue/src/styles/hud.scss .dark 逐值对齐。
+ * 挂在页面根节点 .theme-dark 上，顶栏作为其后代自动继承同一组 token。 */
+.theme-dark {
+  --hud-bg: #0c0c0e;
+  --hud-panel: #131417;
+  --hud-panel-2: #1e222b;
+  --hud-ticker-bg: #1a1c1f;
+  --hud-ticker-line: #26282d;
+  --hud-ticker-text: #b8bcc4;
+  --hud-text: #e8e8e8;
+  --hud-white: #ffffff;
+  --hud-sub: #888a90;
+  --hud-line: #26282d;
+  --hud-line-2: #2a2f3a;
+  --hud-grid: rgba(28, 31, 38, 0.33);
+  --hud-dot: #1a1a1c;
+  --hud-red-soft: rgba(230, 57, 70, 0.14);
+  --hud-on-media-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+  --hud-typed-color: #ffffff;
+  --hud-nav-solid: rgba(19, 20, 23, 0.92);
 }
 
 view,
@@ -120,6 +147,10 @@ button {
   min-height: 100vh;
   padding: 24rpx;
   padding-bottom: 140rpx;
+  /* page 节点背景不受页面根节点 class 控制，这里显式铺一层随主题变化的底色 */
+  background-color: var(--hud-bg);
+  background-image: radial-gradient(circle, var(--hud-dot) 1rpx, transparent 1rpx);
+  background-size: 44rpx 44rpx;
 }
 
 /* 板块标题：红方块 + 中文 + 状态点 + 等宽状态词（对应网页 .section-tag） */

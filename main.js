@@ -15,8 +15,17 @@ app.$mount()
 import {
 	createSSRApp
 } from 'vue'
+import themeState from './utils/theme.js'
 export function createApp() {
 	const app = createSSRApp(App)
+	// 所有页面根节点统一用 themeClass 切换 HUD 深色 token
+	app.mixin({
+		computed: {
+			themeClass() {
+				return themeState.isDark ? 'theme-dark' : ''
+			}
+		}
+	})
 	return {
 		app
 	}

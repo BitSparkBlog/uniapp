@@ -1,5 +1,5 @@
 <template>
-  <view class="hud-page articles">
+  <view class="hud-page articles" :class="themeClass">
     <AppHeader />
     <SectionTag :title="title" status="INDEX" :count="`共 ${total} 篇`" />
 

@@ -92,6 +92,7 @@
 import HudIcon from './HudIcon.vue';
 import { section } from '../utils/request.js';
 import { image } from '../utils/config.js';
+import { themeState, toggleTheme as switchTheme } from '../utils/theme.js';
 
 const TAB_PAGES = [
   '/pages/index/index',
@@ -151,10 +152,13 @@ export default {
     totalHeight() {
       return this.statusBarHeight + this.contentHeight;
     },
+    isDark() {
+      return themeState.isDark;
+    },
     logoSrc() {
       const config = this.webConfig || {};
-      // 透明态压在深色 Hero 上，用后台的白字版 Logo；实底态用常规版
-      const source = this.solid ? config.logo : config.logoDark || config.logo;
+      // 与网站一致：深色主题用白字版；透明态压在深色 Hero 上也用白字版
+      const source = this.isDark || !this.solid ? config.logoDark || config.logo : config.logo;
       return image(source || '');
     },
     avatarSrc() {
@@ -215,7 +219,9 @@ export default {
       this.solid = scrollTop > 100;
     },
     iconName(base) {
-      return this.solid ? base : `${base}-white`;
+      // 深色态已切到浅色太阳；其余按钮在深色主题或透明 Hero 上统一用白描边
+      if (base === 'moon' && this.isDark) return 'sun-white';
+      return !this.solid || this.isDark ? `${base}-white` : base;
     },
     openMenu() {
       this.menuOpen = true;
@@ -240,8 +246,7 @@ export default {
       uni.navigateTo({ url: `/pages/articles/articles?keyword=${encodeURIComponent(keyword)}` });
     },
     toggleTheme() {
-      // 小程序当前与站点浅色主题保持一致，保留与网站相同的工具位。
-      uni.showToast({ title: '小程序沿用站点浅色主题', icon: 'none' });
+      switchTheme();
     },
     go(url) {
       this.closeMenu();
@@ -276,7 +281,7 @@ export default {
 
   &--solid {
     border-bottom-color: var(--hud-line);
-    background-color: rgba(255, 255, 255, 0.92);
+    background-color: var(--hud-nav-solid);
   }
 
   &--transparent {
@@ -301,8 +306,8 @@ export default {
 
   &__logo {
     display: block;
-    width: auto;
-    max-width: 240rpx;
+    /* 小程序 image 组件 width:auto 无法按高度推导宽度，必须给显式值 */
+    width: 240rpx;
     height: 56rpx;
   }
 

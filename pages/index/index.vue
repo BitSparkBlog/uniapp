@@ -1,5 +1,5 @@
 <template>
-  <view class="hud-page home">
+  <view class="hud-page home" :class="themeClass">
     <AppHeader ref="header" overlay />
     <!--
       Hero：严格对齐网站 Slide 移动端（max-width:767px）——
@@ -116,6 +116,7 @@ import HeroTicker from '../../components/HeroTicker.vue';
 import SwiperBanner from '../../components/SwiperBanner.vue';
 import { section } from '../../utils/request.js';
 import { asset, image } from '../../utils/config.js';
+import { themeState } from '../../utils/theme.js';
 
 export default {
   components: { AppHeader, HudIcon, PostCard, SectionTag, HeroTicker, SwiperBanner },
@@ -134,11 +135,16 @@ export default {
     };
   },
   computed: {
-    // 与网站 HomeView.heroImage 同源：优先后台配置的浅色 Hero，深色兜底，
+    isDark() {
+      return themeState.isDark;
+    },
+    // 与网站 HomeView.heroImage 同源：按当前主题取后台配置，缺图再用另一主题兜底，
     // 最后才用远程内置图；image() 负责把 /image/... 相对路径补全域名。
     heroImage() {
       const cfg = this.webConfig || {};
-      return image(cfg.homeBgLight || '') || image(cfg.homeBgDark || '') || asset('hero_black.jpg');
+      const configured = image(this.isDark ? cfg.homeBgDark || '' : cfg.homeBgLight || '');
+      const fallback = image(this.isDark ? cfg.homeBgLight || '' : cfg.homeBgDark || '');
+      return configured || fallback || asset(this.isDark ? 'hero_black.jpg' : 'hero_white.jpg');
     },
     // 异量纲读数用对数压缩：数量级差异大时小指标也可见（与网站日志轴同源）
     readouts() {

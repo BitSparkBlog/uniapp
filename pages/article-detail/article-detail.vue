@@ -1,5 +1,5 @@
 <template>
-  <view class="hud-page detail">
+  <view class="hud-page detail" :class="themeClass">
     <AppHeader ref="header" overlay />
     <view v-if="loading" class="hud-state">// 加载中…</view>
     <view v-else-if="!article" class="hud-empty">文章不存在或已删除</view>
@@ -55,6 +55,7 @@ import AppHeader from '../../components/AppHeader.vue';
 import { section } from '../../utils/request.js';
 import { image, asset } from '../../utils/config.js';
 import { markdownToHtml } from '../../utils/markdown.js';
+import { themeState } from '../../utils/theme.js';
 
 export default {
   components: { AppHeader },
@@ -69,18 +70,19 @@ export default {
     };
   },
   computed: {
+    isDark() {
+      return themeState.isDark;
+    },
     cover() {
       return image((this.article && this.article.cover) || '');
     },
-    // 与网站 ArticleView 同源：文章封面优先 → 后台主题 Hero → 内置兜底图
+    // 与网站 ArticleView 同源：文章封面优先 → 后台按主题 Hero → 内置兜底图
     heroImage() {
       if (this.cover) return this.cover;
-      const webConfig = this.webConfig || {};
-      return (
-        image(webConfig.homeBgLight || '') ||
-        image(webConfig.homeBgDark || '') ||
-        asset('hero_black.jpg')
-      );
+      const cfg = this.webConfig || {};
+      const configured = image(this.isDark ? cfg.homeBgDark || '' : cfg.homeBgLight || '');
+      const fallback = image(this.isDark ? cfg.homeBgLight || '' : cfg.homeBgDark || '');
+      return configured || fallback || asset(this.isDark ? 'hero_black.jpg' : 'hero_white.jpg');
     },
     category() {
       const list = (this.article && this.article.cateList) || [];

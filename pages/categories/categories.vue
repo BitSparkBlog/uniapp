@@ -1,5 +1,5 @@
 <template>
-  <view class="hud-page">
+  <view class="hud-page" :class="themeClass">
     <AppHeader />
     <SectionTag title="分类索引" status="CATEGORIES" :count="`共 ${cates.length} 类`" />
 

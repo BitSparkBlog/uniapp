@@ -1,5 +1,5 @@
 <template>
-  <view class="hud-page">
+  <view class="hud-page" :class="themeClass">
     <AppHeader />
     <SectionTag title="足迹地图" status="FOOTPRINT" :count="`共 ${list.length} 站`" />
 

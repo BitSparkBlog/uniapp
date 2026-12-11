@@ -1,5 +1,5 @@
 <template>
-  <view class="hud-page">
+  <view class="hud-page" :class="themeClass">
     <AppHeader />
     <SectionTag title="关于作者" status="ABOUT" />
 
