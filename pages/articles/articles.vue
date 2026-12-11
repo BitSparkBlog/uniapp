@@ -1,5 +1,6 @@
 <template>
   <view class="hud-page articles">
+    <AppHeader />
     <SectionTag :title="title" status="INDEX" :count="`共 ${total} 篇`" />
 
     <view v-if="loading" class="hud-state">// 加载中…</view>
@@ -13,12 +14,13 @@
 </template>
 
 <script>
+import AppHeader from '../../components/AppHeader.vue';
 import PostCard from '../../components/PostCard.vue';
 import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 
 export default {
-  components: { PostCard, SectionTag },
+  components: { AppHeader, PostCard, SectionTag },
   data() {
     return {
       loading: true,
@@ -32,13 +34,19 @@ export default {
       totalPages: 0,
       cateId: '',
       tagId: '',
+      keyword: '',
       title: '文章索引',
     };
   },
   onLoad(options) {
     this.cateId = options.cateId || '';
     this.tagId = options.tagId || '';
-    this.title = options.title ? decodeURIComponent(options.title) : '文章索引';
+    this.keyword = options.keyword ? decodeURIComponent(options.keyword) : '';
+    this.title = options.title
+      ? decodeURIComponent(options.title)
+      : this.keyword
+        ? `搜索：${this.keyword}`
+        : '文章索引';
     this.loadPage(1);
   },
   onPullDownRefresh() {
@@ -58,6 +66,7 @@ export default {
           pageSize: this.pageSize,
           cateId: this.cateId,
           tagId: this.tagId,
+          keyword: this.keyword,
         });
         const list = data.articleList || [];
         const pagination = data.articlePagination || {};

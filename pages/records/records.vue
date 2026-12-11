@@ -1,5 +1,6 @@
 <template>
   <view class="hud-page">
+    <AppHeader />
     <SectionTag title="闪念" status="MOMENTS" :count="`共 ${records.length} 条`" />
 
     <view v-if="loading" class="hud-state">// 加载中…</view>
@@ -40,13 +41,14 @@
 </template>
 
 <script>
+import AppHeader from '../../components/AppHeader.vue';
 import HudIcon from '../../components/HudIcon.vue';
 import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 import { image, asset } from '../../utils/config.js';
 
 export default {
-  components: { HudIcon, SectionTag },
+  components: { AppHeader, HudIcon, SectionTag },
   data() {
     return { loading: true, records: [], siteName: 'Sam', profile: {} };
   },

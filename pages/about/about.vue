@@ -1,5 +1,6 @@
 <template>
   <view class="hud-page">
+    <AppHeader />
     <SectionTag title="关于作者" status="ABOUT" />
 
     <view class="profile hud-frame">
@@ -44,13 +45,14 @@
 </template>
 
 <script>
+import AppHeader from '../../components/AppHeader.vue';
 import HudIcon from '../../components/HudIcon.vue';
 import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 import { asset, image, SITE_ORIGIN } from '../../utils/config.js';
 
 export default {
-  components: { HudIcon, SectionTag },
+  components: { AppHeader, HudIcon, SectionTag },
   data() {
     return { site: {}, profile: {} };
   },

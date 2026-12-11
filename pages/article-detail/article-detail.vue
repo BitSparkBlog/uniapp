@@ -1,5 +1,6 @@
 <template>
   <view class="hud-page detail">
+    <AppHeader ref="header" overlay />
     <view v-if="loading" class="hud-state">// 加载中…</view>
     <view v-else-if="!article" class="hud-empty">文章不存在或已删除</view>
     <block v-else>
@@ -50,11 +51,13 @@
 </template>
 
 <script>
+import AppHeader from '../../components/AppHeader.vue';
 import { section } from '../../utils/request.js';
 import { image, asset } from '../../utils/config.js';
 import { markdownToHtml } from '../../utils/markdown.js';
 
 export default {
+  components: { AppHeader },
   data() {
     return {
       loading: true,
@@ -91,6 +94,9 @@ export default {
   onLoad(options) {
     this.id = options.id || '';
     this.load();
+  },
+  onPageScroll(e) {
+    if (this.$refs.header) this.$refs.header.handleScroll(e.scrollTop);
   },
   methods: {
     pad(value) {

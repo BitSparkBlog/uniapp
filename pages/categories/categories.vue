@@ -1,5 +1,6 @@
 <template>
   <view class="hud-page">
+    <AppHeader />
     <SectionTag title="分类索引" status="CATEGORIES" :count="`共 ${cates.length} 类`" />
 
     <view v-if="loading" class="hud-state">// 加载中…</view>
@@ -27,12 +28,13 @@
 </template>
 
 <script>
+import AppHeader from '../../components/AppHeader.vue';
 import HudIcon from '../../components/HudIcon.vue';
 import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 
 export default {
-  components: { HudIcon, SectionTag },
+  components: { AppHeader, HudIcon, SectionTag },
   data() {
     return { loading: true, cates: [] };
   },

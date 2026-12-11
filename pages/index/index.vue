@@ -1,5 +1,6 @@
 <template>
   <view class="hud-page home">
+    <AppHeader ref="header" overlay />
     <!--
       Hero：严格对齐网站 Slide 移动端（max-width:767px）——
       满宽背景图 + 20% 暗罩 + 星空点 + 底部渐隐；Typed 在移动端隐藏，
@@ -107,6 +108,7 @@
 </template>
 
 <script>
+import AppHeader from '../../components/AppHeader.vue';
 import HudIcon from '../../components/HudIcon.vue';
 import PostCard from '../../components/PostCard.vue';
 import SectionTag from '../../components/SectionTag.vue';
@@ -116,7 +118,7 @@ import { section } from '../../utils/request.js';
 import { asset, image } from '../../utils/config.js';
 
 export default {
-  components: { HudIcon, PostCard, SectionTag, HeroTicker, SwiperBanner },
+  components: { AppHeader, HudIcon, PostCard, SectionTag, HeroTicker, SwiperBanner },
   data() {
     return {
       loading: true,
@@ -164,6 +166,9 @@ export default {
   },
   onLoad() {
     this.load();
+  },
+  onPageScroll(e) {
+    if (this.$refs.header) this.$refs.header.handleScroll(e.scrollTop);
   },
   onPullDownRefresh() {
     this.load().finally(() => uni.stopPullDownRefresh());

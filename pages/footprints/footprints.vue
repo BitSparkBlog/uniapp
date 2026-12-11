@@ -1,5 +1,6 @@
 <template>
   <view class="hud-page">
+    <AppHeader />
     <SectionTag title="足迹地图" status="FOOTPRINT" :count="`共 ${list.length} 站`" />
 
     <view class="home-mark hud-frame" v-if="hasHome">
@@ -26,13 +27,14 @@
 </template>
 
 <script>
+import AppHeader from '../../components/AppHeader.vue';
 import HudIcon from '../../components/HudIcon.vue';
 import SectionTag from '../../components/SectionTag.vue';
 import { section } from '../../utils/request.js';
 import { image } from '../../utils/config.js';
 
 export default {
-  components: { HudIcon, SectionTag },
+  components: { AppHeader, HudIcon, SectionTag },
   data() {
     return { loading: true, list: [], home: null };
   },

@@ -62,6 +62,7 @@
 		}
 	],
 	"globalStyle": {
+		"navigationStyle": "custom",
 		"navigationBarTextStyle": "white",
 		"navigationBarTitleText": "BITSPARK",
 		"navigationBarBackgroundColor": "#26282d",
