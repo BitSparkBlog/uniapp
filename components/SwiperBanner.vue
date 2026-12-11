@@ -20,17 +20,19 @@
     </view>
     <view class="swiper__scrim" />
     <view class="swiper__nav">
-      <view class="swiper__arrow" @tap="prev">‹</view>
-      <view class="swiper__arrow" @tap="next">›</view>
+      <view class="swiper__arrow" aria-label="上一张" @tap="prev"><HudIcon name="angle-left" :size="28" /></view>
+      <view class="swiper__arrow" aria-label="下一张" @tap="next"><HudIcon name="angle-right" :size="28" /></view>
     </view>
   </view>
 </template>
 
 <script>
 import { image } from '../utils/config.js';
+import HudIcon from './HudIcon.vue';
 
 export default {
   name: 'SwiperBanner',
+  components: { HudIcon },
   props: {
     raw: { type: Array, default: () => [] },
   },
